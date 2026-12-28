@@ -1,0 +1,1816 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport"
+ content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+
+<meta name="theme-color" content="#202329">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<title>Poster Converter</title>
+
+<!--
+====================================================
+POSTER CONVERTER
+Version 0.3
+====================================================
+
+Diese HTML-Anwendung wurde mit Unterstützung von
+ChatGPT erstellt.
+
+ZWECK
+Lokale Umwandlung von großen Poster-Bilddateien
+und einzelnen PDF-Seiten in Graustufen oder
+Schwarz-Weiß.
+
+FUNKTIONEN
+- Lokale Auswahl von Bildern und PDFs
+- Mehrseitige PDFs: Auswahl genau einer Seite
+- Echte Graustufenumwandlung
+- Schwarz-Weiß mit Schwellwert
+- Schwarz-Weiß mit Floyd-Steinberg-Dithering
+- Einstellbare Helligkeit
+- Einstellbarer Kontrast
+- Maximale Ausgabebreite
+- Begrenzung der Ausgabepixelzahl
+- Ausgabe als PNG oder PDF
+- PDF-Ausgabe mit einstellbarer DPI
+- Bildvorschau mit Zoom und Verschieben
+- Touch-Bedienung
+- Automatische Dateinamengenerierung
+- Dateiname vor dem Download änderbar
+- Einstellungen als JSON in localStorage
+
+DATENSCHUTZ
+Die Bildverarbeitung erfolgt lokal im Browser.
+Es werden keine Bilddaten hochgeladen.
+
+TECHNISCHE HINWEISE
+Die Anwendung ist für Safari auf iOS und
+Desktop-Browser vorgesehen.
+
+Sehr große Quelldateien können auch beim Laden
+Arbeitsspeicher beanspruchen.
+
+Die Ausgabebegrenzung ist keine Garantie gegen
+Speichermangel oder das Beenden eines iOS-Tabs.
+
+Für die PDF-Funktionen werden PDF.js und jsPDF
+benötigt. Diese werden lokal aus ./lib geladen.
+
+DEFAULT-EINSTELLUNGEN
+====================================================
+-->
+
+<script id="default-settings" type="application/json">
+{
+  "mode": "gray",
+  "bwMethod": "dither",
+  "brightness": 0,
+  "contrast": 0,
+  "threshold": 160,
+  "maxWidth": 3000,
+  "maxPixels": 8000000,
+  "limitPixels": true,
+  "memoryProfile": "balanced",
+  "format": "png",
+  "pdfDpi": 150,
+  "jpegQuality": 0.95
+}
+</script>
+
+<script src="./lib/jspdf.umd.min.js"></script>
+
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #202329;
+  --panel: #30353d;
+  --button: #454d58;
+  --accent: #2868a8;
+  --text: #f2f2f2;
+  --muted: #aab4c0;
+  --border: #59616c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  flex-shrink: 0;
+  padding: 10px 15px;
+  padding-top: max(10px, env(safe-area-inset-top));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #171a1f;
+}
+
+h1 {
+  font-size: 17px;
+  margin: 0;
+  letter-spacing: .5px;
+}
+
+#zoomInfo {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#previewArea {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  background: #111317;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#preview {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transform-origin: center center;
+  display: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+#placeholder {
+  color: #858b94;
+  text-align: center;
+  padding: 20px;
+}
+
+#placeholder p {
+  margin: 8px;
+}
+
+#status {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--muted);
+  background: #242930;
+  overflow-wrap: anywhere;
+}
+
+#toolbar {
+  flex-shrink: 0;
+  padding: 10px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  background: #242930;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button, .fileButton {
+  border: 0;
+  border-radius: 7px;
+  background: var(--button);
+  color: white;
+  padding: 12px 14px;
+  font-size: 14px;
+  cursor: pointer;
+  text-align: center;
+  font-family: inherit;
+}
+
+button.primary {
+  background: var(--accent);
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+.fileButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+}
+
+input[type=file] {
+  display: none;
+}
+
+details {
+  flex-shrink: 0;
+  background: var(--panel);
+  padding: 9px 14px;
+  max-height: 43dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 5px;
+  user-select: none;
+}
+
+.setting {
+  margin: 14px 0;
+}
+
+.setting label {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.setting input[type=range] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.setting input[type=number],
+.setting select {
+  background: #171a1f;
+  border: 1px solid var(--border);
+  color: white;
+  padding: 10px;
+  border-radius: 5px;
+  width: 100%;
+  font-size: 16px;
+}
+
+.setting input[type=checkbox] {
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+
+.setting input[type=checkbox] + span {
+  margin-left: 5px;
+}
+
+.value {
+  color: #9dc7f0;
+  font-weight: 600;
+  float: right;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+}
+
+.row > * {
+  flex: 1;
+}
+
+.info {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+dialog {
+  background: #30353d;
+  color: white;
+  border: 1px solid #68717d;
+  border-radius: 12px;
+  width: min(90%, 420px);
+  max-height: 85dvh;
+  overflow-y: auto;
+}
+
+dialog::backdrop {
+  background: #000b;
+}
+
+dialog input[type=number],
+dialog input[type=text] {
+  width: 100%;
+  padding: 12px;
+  background: #171a1f;
+  color: white;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  font-size: 16px;
+  margin: 10px 0;
+}
+
+dialog button {
+  margin-top: 8px;
+}
+
+#fileInfo {
+  font-size: 11px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  margin-top: 8px;
+}
+
+@media (max-width: 420px) {
+  #toolbar button,
+  #toolbar .fileButton {
+    font-size: 12px;
+    padding: 12px 9px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>POSTER CONVERTER</h1>
+  <span id="zoomInfo">100 %</span>
+</header>
+
+<main>
+
+  <!-- Bildvorschau -->
+
+  <div id="previewArea">
+
+    <div id="placeholder">
+      <p>Kein Bild geladen</p>
+      <p>Datei auswählen, um zu beginnen.</p>
+    </div>
+
+    <img id="preview" alt="Bildvorschau">
+
+  </div>
+
+  <div id="status">Bereit</div>
+
+  <!-- Einstellungen -->
+
+  <details id="settings">
+
+    <summary>Umwandlungseinstellungen</summary>
+
+    <div class="setting">
+      <label>Umwandlung</label>
+
+      <select id="mode">
+        <option value="gray">Echte Graustufen</option>
+        <option value="bw">Schwarz-Weiß</option>
+      </select>
+    </div>
+
+    <!-- Helligkeit -->
+
+    <div class="setting">
+
+      <label>
+        Helligkeit
+        <span class="value" id="brightnessValue">0</span>
+      </label>
+
+      <input id="brightness"
+        type="range"
+        min="-100"
+        max="100"
+        value="0">
+
+    </div>
+
+    <!-- Kontrast -->
+
+    <div class="setting">
+
+      <label>
+        Kontrast
+        <span class="value" id="contrastValue">0</span>
+      </label>
+
+      <input id="contrast"
+        type="range"
+        min="-100"
+        max="100"
+        value="0">
+
+    </div>
+
+    <!-- Schwarz-Weiß-Verfahren -->
+
+    <div class="setting" id="bwMethodSetting">
+
+      <label>Schwarz-Weiß-Verfahren</label>
+
+      <select id="bwMethod">
+
+        <option value="threshold">
+          Einfacher Schwellwert
+        </option>
+
+        <option value="dither">
+          Floyd-Steinberg-Dithering
+        </option>
+
+      </select>
+
+    </div>
+
+    <!-- Schwellwert -->
+
+    <div class="setting" id="thresholdSetting">
+
+      <label>
+        Schwarz-Weiß-Schwellenwert
+        <span class="value" id="thresholdValue">160</span>
+      </label>
+
+      <input id="threshold"
+        type="range"
+        min="0"
+        max="255"
+        value="160">
+
+    </div>
+
+    <!-- Ausgabegröße -->
+
+    <div class="setting">
+
+      <label>Maximale Ausgabebreite (Pixel)</label>
+
+      <input id="maxWidth"
+        type="number"
+        min="100"
+        max="20000"
+        value="3000">
+
+    </div>
+
+    <div class="setting">
+
+      <label>
+        <input type="checkbox" id="limitPixels" checked>
+        Maximale Pixelzahl begrenzen
+      </label>
+
+      <input id="maxPixels"
+        type="number"
+        min="100000"
+        max="100000000"
+        value="8000000">
+
+    </div>
+
+    <!-- Speicherprofil -->
+
+    <div class="setting">
+
+      <label>Speicherprofil</label>
+
+      <select id="memoryProfile">
+
+        <option value="safe">Safe</option>
+        <option value="balanced">Balanced</option>
+        <option value="quality">Quality</option>
+
+      </select>
+
+      <p class="info">
+        Das Profil setzt die empfohlenen Maximalwerte.
+        Eigene Werte können anschließend eingestellt werden.
+      </p>
+
+    </div>
+
+    <!-- Format -->
+
+    <div class="setting">
+
+      <label>Ausgabeformat</label>
+
+      <select id="format">
+        <option value="png">PNG</option>
+        <option value="pdf">PDF</option>
+      </select>
+
+    </div>
+
+    <div class="setting" id="pdfSetting">
+
+      <label>PDF-Ausgabe: Auflösung</label>
+
+      <select id="pdfDpi">
+
+        <option value="72">72 DPI</option>
+        <option value="150" selected>150 DPI</option>
+        <option value="200">200 DPI</option>
+        <option value="300">300 DPI</option>
+
+      </select>
+
+    </div>
+
+    <div class="row">
+      <button id="resetSettings">
+        Standardeinstellungen
+      </button>
+    </div>
+
+    <div id="fileInfo"></div>
+
+  </details>
+
+  <!-- Hauptbedienung -->
+
+  <div id="toolbar">
+
+    <label class="fileButton">
+      Datei öffnen
+
+      <input id="fileInput"
+        type="file"
+        accept="image/*,application/pdf">
+    </label>
+
+    <button id="convert" class="primary" disabled>
+      Umwandeln
+    </button>
+
+    <button id="save" disabled>
+      Speichern
+    </button>
+
+    <button id="resetZoom">
+      Zoom zurücksetzen
+    </button>
+
+  </div>
+
+</main>
+
+<!-- PDF-Seitenauswahl -->
+
+<dialog id="pageDialog">
+
+  <h3>Mehrseitiges PDF</h3>
+
+  <p id="pageDescription">
+    Das PDF enthält mehrere Seiten.
+    Bitte eine Seite auswählen.
+  </p>
+
+  <label for="pageNumber">Seitennummer</label>
+
+  <input id="pageNumber"
+    type="number"
+    min="1"
+    value="1">
+
+  <div class="row">
+
+    <button id="cancelPage">
+      Abbrechen
+    </button>
+
+    <button id="confirmPage" class="primary">
+      Seite laden
+    </button>
+
+  </div>
+
+</dialog>
+
+<!-- Dateiname -->
+
+<dialog id="saveDialog">
+
+  <h3>Ausgabedatei speichern</h3>
+
+  <p>Bitte Dateinamen kontrollieren:</p>
+
+  <input id="filename" type="text">
+
+  <div class="row">
+
+    <button id="cancelSave">
+      Abbrechen
+    </button>
+
+    <button id="confirmSave" class="primary">
+      Download
+    </button>
+
+  </div>
+
+</dialog>
+
+<script type="module">
+
+import * as pdfjsLib from "./lib/pdf.mjs";
+
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  "./lib/pdf.worker.mjs";
+
+const $ = id => document.getElementById(id);
+
+// ==================================================
+// EINSTELLUNGEN
+// ==================================================
+
+const defaults = JSON.parse(
+  $("default-settings").textContent
+);
+
+let settings = {...defaults};
+
+try {
+
+  const stored = localStorage.getItem("posterSettings");
+
+  if (stored) {
+    settings = {...defaults, ...JSON.parse(stored)};
+  }
+
+} catch(e) {
+
+  console.warn("Einstellungen konnten nicht geladen werden.");
+
+}
+
+function saveSettings() {
+
+  try {
+
+    localStorage.setItem(
+      "posterSettings",
+      JSON.stringify(settings)
+    );
+
+  } catch(e) {
+
+    setStatus("Einstellungen konnten nicht gespeichert werden.");
+
+  }
+
+}
+
+function applySettings() {
+
+  $("mode").value = settings.mode;
+
+  $("bwMethod").value = settings.bwMethod;
+
+  $("brightness").value = settings.brightness;
+  $("contrast").value = settings.contrast;
+
+  $("threshold").value = settings.threshold;
+
+  $("brightnessValue").textContent = settings.brightness;
+  $("contrastValue").textContent = settings.contrast;
+  $("thresholdValue").textContent = settings.threshold;
+
+  $("maxWidth").value = settings.maxWidth;
+  $("maxPixels").value = settings.maxPixels;
+
+  $("limitPixels").checked = settings.limitPixels;
+
+  $("memoryProfile").value = settings.memoryProfile;
+
+  $("format").value = settings.format;
+  $("pdfDpi").value = settings.pdfDpi;
+
+  updateSettingsVisibility();
+
+}
+
+function readSettings() {
+
+  settings.mode = $("mode").value;
+  settings.bwMethod = $("bwMethod").value;
+
+  settings.brightness = Number($("brightness").value);
+  settings.contrast = Number($("contrast").value);
+
+  settings.threshold = Number($("threshold").value);
+
+  settings.maxWidth = Number($("maxWidth").value);
+  settings.maxPixels = Number($("maxPixels").value);
+
+  settings.limitPixels = $("limitPixels").checked;
+
+  settings.memoryProfile = $("memoryProfile").value;
+
+  settings.format = $("format").value;
+  settings.pdfDpi = Number($("pdfDpi").value);
+
+  saveSettings();
+
+}
+
+function updateSettingsVisibility() {
+
+  const bw = settings.mode === "bw";
+
+  $("bwMethodSetting").hidden = !bw;
+  $("thresholdSetting").hidden = !bw;
+
+  $("pdfSetting").hidden = settings.format !== "pdf";
+
+}
+
+// ==================================================
+// SPEICHERPROFILE
+// ==================================================
+
+const profiles = {
+
+  safe: {
+    maxWidth: 2000,
+    maxPixels: 4000000
+  },
+
+  balanced: {
+    maxWidth: 3000,
+    maxPixels: 8000000
+  },
+
+  quality: {
+    maxWidth: 5000,
+    maxPixels: 20000000
+  }
+
+};
+
+$("memoryProfile").addEventListener("change", () => {
+
+  const profile = profiles[$("memoryProfile").value];
+
+  if (!profile) return;
+
+  $("maxWidth").value = profile.maxWidth;
+  $("maxPixels").value = profile.maxPixels;
+
+  readSettings();
+
+});
+
+$("resetSettings").onclick = () => {
+
+  settings = {...defaults};
+
+  applySettings();
+  saveSettings();
+
+  invalidateOutput();
+
+};
+
+// ==================================================
+// EINSTELLUNGEN ÄNDERN
+// ==================================================
+
+document.querySelectorAll(
+  "#settings input, #settings select"
+).forEach(el => {
+
+  el.addEventListener("change", () => {
+
+    readSettings();
+    updateSettingsVisibility();
+
+    invalidateOutput();
+
+  });
+
+});
+
+$("brightness").addEventListener("input", () => {
+
+  $("brightnessValue").textContent = $("brightness").value;
+
+});
+
+$("contrast").addEventListener("input", () => {
+
+  $("contrastValue").textContent = $("contrast").value;
+
+});
+
+$("threshold").addEventListener("input", () => {
+
+  $("thresholdValue").textContent = $("threshold").value;
+
+});
+
+applySettings();
+
+// ==================================================
+// STATUS
+// ==================================================
+
+function setStatus(message) {
+
+  $("status").textContent = message;
+
+}
+
+// ==================================================
+// DATEIEN UND ARBEITSBEREICHE
+// ==================================================
+
+let sourceFile = null;
+let sourceCanvas = null;
+let outputCanvas = null;
+let outputBlob = null;
+let pdfDocument = null;
+
+let previewURL = null;
+
+let selectedPage = 1;
+
+function baseName(name) {
+
+  return name.replace(/\.[^.]+$/, "");
+
+}
+
+function invalidateOutput() {
+
+  outputCanvas = null;
+  outputBlob = null;
+
+  $("save").disabled = true;
+
+  if (sourceCanvas) {
+    setStatus("Einstellungen geändert. Bitte neu umwandeln.");
+  }
+
+}
+
+// ==================================================
+// DATEIAUSWAHL
+// ==================================================
+
+$("fileInput").addEventListener("change", async e => {
+
+  const file = e.target.files[0];
+
+  if (!file) return;
+
+  sourceFile = file;
+
+  sourceCanvas = null;
+  outputCanvas = null;
+  outputBlob = null;
+
+  $("save").disabled = true;
+  $("convert").disabled = true;
+
+  $("fileInfo").textContent = file.name;
+
+  setStatus("Datei wird geladen ...");
+
+  try {
+
+    if (file.type === "application/pdf" ||
+        file.name.toLowerCase().endsWith(".pdf")) {
+
+      await loadPDF(file);
+
+    } else if (file.type.startsWith("image/")) {
+
+      await loadImage(file);
+
+    } else {
+
+      throw new Error("Dateiformat nicht unterstützt.");
+
+    }
+
+    $("convert").disabled = false;
+
+  } catch(err) {
+
+    sourceCanvas = null;
+
+    setStatus("Fehler: " + err.message);
+
+  }
+
+  e.target.value = "";
+
+});
+
+// ==================================================
+// ZIELGRÖSSE BERECHNEN
+// ==================================================
+
+function calculateDimensions(width, height) {
+
+  let scale = 1;
+
+  const maxWidth = Math.max(100, settings.maxWidth);
+
+  scale = Math.min(scale, maxWidth / width);
+
+  if (settings.limitPixels) {
+
+    const maxPixels = Math.max(100000, settings.maxPixels);
+
+    const scaleByPixels =
+      Math.sqrt(maxPixels / (width * height));
+
+    scale = Math.min(scale, scaleByPixels);
+
+  }
+
+  return {
+
+    width: Math.max(1, Math.floor(width * scale)),
+
+    height: Math.max(1, Math.floor(height * scale))
+
+  };
+
+}
+
+// ==================================================
+// BILDDATEI LADEN
+// ==================================================
+
+async function loadImage(file) {
+
+  pdfDocument = null;
+
+  if (!window.createImageBitmap) {
+
+    throw new Error(
+      "Dieser Browser unterstützt createImageBitmap nicht."
+    );
+
+  }
+
+  const bitmap = await createImageBitmap(file);
+
+  try {
+
+    const dimensions = calculateDimensions(
+      bitmap.width,
+      bitmap.height
+    );
+
+    sourceCanvas = document.createElement("canvas");
+
+    sourceCanvas.width = dimensions.width;
+    sourceCanvas.height = dimensions.height;
+
+    const ctx = sourceCanvas.getContext("2d");
+
+    if (!ctx) {
+      throw new Error("Canvas konnte nicht erzeugt werden.");
+    }
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(
+      0, 0,
+      sourceCanvas.width,
+      sourceCanvas.height
+    );
+
+    ctx.drawImage(
+      bitmap,
+      0, 0,
+      sourceCanvas.width,
+      sourceCanvas.height
+    );
+
+  } finally {
+
+    bitmap.close();
+
+  }
+
+  showSourcePreview();
+
+}
+
+// ==================================================
+// PDF LADEN
+// ==================================================
+
+async function loadPDF(file) {
+
+  setStatus("PDF wird analysiert ...");
+
+  const data = await file.arrayBuffer();
+
+  pdfDocument = await pdfjsLib.getDocument({
+    data: new Uint8Array(data)
+  }).promise;
+
+  selectedPage = 1;
+
+  if (pdfDocument.numPages > 1) {
+
+    $("pageNumber").max = pdfDocument.numPages;
+    $("pageNumber").value = 1;
+
+    $("pageDescription").textContent =
+      "Dieses PDF enthält " +
+      pdfDocument.numPages +
+      " Seiten. Es wird nur eine Seite verarbeitet.";
+
+    const choice = await new Promise(resolve => {
+
+      let resolved = false;
+
+      const finish = value => {
+
+        if (resolved) return;
+
+        resolved = true;
+
+        $("pageDialog").close();
+
+        resolve(value);
+
+      };
+
+      $("confirmPage").onclick = () => {
+
+        const n = Number($("pageNumber").value);
+
+        if (!Number.isInteger(n) ||
+            n < 1 ||
+            n > pdfDocument.numPages) {
+
+          alert("Ungültige Seitennummer.");
+
+          return;
+
+        }
+
+        selectedPage = n;
+
+        finish(true);
+
+      };
+
+      $("cancelPage").onclick = () => finish(false);
+
+      $("pageDialog").addEventListener(
+        "cancel",
+        () => finish(false),
+        {once: true}
+      );
+
+      $("pageDialog").showModal();
+
+    });
+
+    if (!choice) {
+
+      throw new Error("PDF-Verarbeitung abgebrochen.");
+
+    }
+
+  }
+
+  await renderPDFPage(selectedPage);
+
+}
+
+// ==================================================
+// PDF-SEITE RENDERN
+// ==================================================
+
+async function renderPDFPage(pageNumber) {
+
+  setStatus("PDF-Seite wird gerendert ...");
+
+  const page = await pdfDocument.getPage(pageNumber);
+
+  try {
+
+    const base = page.getViewport({scale: 1});
+
+    const requestedScale = settings.pdfDpi / 72;
+
+    const dimensions = calculateDimensions(
+      base.width,
+      base.height
+    );
+
+    const scale = Math.min(
+      requestedScale,
+      dimensions.width / base.width,
+      dimensions.height / base.height
+    );
+
+    const viewport = page.getViewport({scale});
+
+    sourceCanvas = document.createElement("canvas");
+
+    sourceCanvas.width = Math.max(
+      1, Math.floor(viewport.width)
+    );
+
+    sourceCanvas.height = Math.max(
+      1, Math.floor(viewport.height)
+    );
+
+    const ctx = sourceCanvas.getContext("2d");
+
+    await page.render({
+
+      canvasContext: ctx,
+
+      viewport,
+
+      background: "#ffffff"
+
+    }).promise;
+
+  } finally {
+
+    page.cleanup();
+
+  }
+
+  showSourcePreview();
+
+  setStatus(
+    "PDF-Seite " + pageNumber +
+    " geladen: " +
+    sourceCanvas.width + " × " +
+    sourceCanvas.height + " Pixel"
+  );
+
+}
+
+// ==================================================
+// VORSCHAU
+// ==================================================
+
+function showCanvas(canvas) {
+
+  canvas.toBlob(blob => {
+
+    if (!blob) {
+
+      setStatus("Vorschau konnte nicht erzeugt werden.");
+
+      return;
+
+    }
+
+    if (previewURL) {
+
+      URL.revokeObjectURL(previewURL);
+
+    }
+
+    previewURL = URL.createObjectURL(blob);
+
+    $("preview").src = previewURL;
+
+    $("preview").style.display = "block";
+
+    $("placeholder").hidden = true;
+
+    resetZoom();
+
+  }, "image/png");
+
+}
+
+function showSourcePreview() {
+
+  showCanvas(sourceCanvas);
+
+  setStatus(
+    sourceCanvas.width + " × " +
+    sourceCanvas.height + " Pixel"
+  );
+
+}
+
+// ==================================================
+// HELLIGKEIT UND KONTRAST
+// ==================================================
+
+function adjustBrightnessContrast(gray) {
+
+  const brightness = settings.brightness;
+  const contrast = settings.contrast;
+
+  const factor =
+    (259 * (contrast + 255)) /
+    (255 * (259 - contrast));
+
+  let value = gray + brightness;
+
+  value = factor * (value - 128) + 128;
+
+  return Math.max(0, Math.min(255, value));
+
+}
+
+// ==================================================
+// BILDKONVERTIERUNG
+// ==================================================
+
+function convertImage(source) {
+
+  const w = source.width;
+  const h = source.height;
+
+  const canvas = document.createElement("canvas");
+
+  canvas.width = w;
+  canvas.height = h;
+
+  const ctx = canvas.getContext("2d", {
+    willReadFrequently: true
+  });
+
+  if (!ctx) {
+
+    throw new Error("Canvas-Kontext nicht verfügbar.");
+
+  }
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.drawImage(source, 0, 0);
+
+  const image = ctx.getImageData(0, 0, w, h);
+
+  const p = image.data;
+
+  const brightness = settings.brightness;
+  const contrast = settings.contrast;
+
+  const factor =
+    (259 * (contrast + 255)) /
+    (255 * (259 - contrast));
+
+  function getGray(i) {
+
+    const alpha = p[i + 3] / 255;
+
+    const gray =
+      0.2126 * p[i] +
+      0.7152 * p[i + 1] +
+      0.0722 * p[i + 2];
+
+    // Transparenz auf Weiß legen
+    const composite =
+      gray * alpha + 255 * (1 - alpha);
+
+    // Helligkeit und Kontrast
+    const adjusted =
+      factor * (composite + brightness - 128) + 128;
+
+    return Math.max(0, Math.min(255, adjusted));
+
+  }
+
+  // -----------------------------------------------
+  // GRAUSTUFEN
+  // -----------------------------------------------
+
+  if (settings.mode === "gray") {
+
+    for (let i = 0; i < p.length; i += 4) {
+
+      const value = getGray(i);
+
+      p[i] = value;
+      p[i + 1] = value;
+      p[i + 2] = value;
+      p[i + 3] = 255;
+
+    }
+
+  }
+
+  // -----------------------------------------------
+  // SCHWARZ-WEISS
+  // -----------------------------------------------
+
+  else if (settings.bwMethod === "threshold") {
+
+    const threshold = settings.threshold;
+
+    for (let i = 0; i < p.length; i += 4) {
+
+      const gray = getGray(i);
+
+      const value =
+        gray >= threshold ? 255 : 0;
+
+      p[i] = value;
+      p[i + 1] = value;
+      p[i + 2] = value;
+      p[i + 3] = 255;
+
+    }
+
+  }
+
+  // -----------------------------------------------
+  // FLOYD-STEINBERG DITHERING
+  // -----------------------------------------------
+
+  else {
+
+    const threshold = settings.threshold;
+
+    let currentError = new Float32Array(w + 2);
+
+    let nextError = new Float32Array(w + 2);
+
+    for (let y = 0; y < h; y++) {
+
+      for (let x = 0; x < w; x++) {
+
+        const i = (y * w + x) * 4;
+
+        const oldValue = Math.max(
+          0,
+          Math.min(
+            255,
+            getGray(i) + currentError[x + 1]
+          )
+        );
+
+        const newValue =
+          oldValue >= threshold ? 255 : 0;
+
+        const error = oldValue - newValue;
+
+        p[i] = newValue;
+        p[i + 1] = newValue;
+        p[i + 2] = newValue;
+        p[i + 3] = 255;
+
+        // Floyd-Steinberg Fehlerverteilung
+
+        currentError[x + 2] += error * 7 / 16;
+
+        nextError[x] += error * 3 / 16;
+
+        nextError[x + 1] += error * 5 / 16;
+
+        nextError[x + 2] += error * 1 / 16;
+
+      }
+
+      currentError = nextError;
+
+      nextError = new Float32Array(w + 2);
+
+    }
+
+  }
+
+  ctx.putImageData(image, 0, 0);
+
+  return canvas;
+
+}
+
+// ==================================================
+// UMWANDELN
+// ==================================================
+
+let converting = false;
+
+$("convert").onclick = async () => {
+
+  if (!sourceCanvas || converting) return;
+
+  readSettings();
+
+  converting = true;
+
+  $("convert").disabled = true;
+  $("save").disabled = true;
+
+  outputCanvas = null;
+  outputBlob = null;
+
+  let result = null;
+
+  try {
+
+    setStatus("Umwandlung läuft ...");
+
+    await new Promise(resolve => setTimeout(resolve, 50));
+
+    const pixels =
+      sourceCanvas.width * sourceCanvas.height;
+
+    if (pixels > settings.maxPixels &&
+        settings.limitPixels) {
+
+      throw new Error(
+        "Quelldatei überschreitet das Speicherlimit."
+      );
+
+    }
+
+    result = convertImage(sourceCanvas);
+
+    const blob = await new Promise(resolve => {
+
+      result.toBlob(resolve, "image/png");
+
+    });
+
+    if (!blob) {
+
+      throw new Error("PNG konnte nicht erzeugt werden.");
+
+    }
+
+    outputCanvas = result;
+    outputBlob = blob;
+
+    showCanvas(outputCanvas);
+
+    $("save").disabled = false;
+
+    setStatus(
+      "Fertig: " +
+      result.width + " × " +
+      result.height + " Pixel · " +
+      (blob.size / 1048576).toFixed(1) +
+      " MB"
+    );
+
+  } catch(err) {
+
+    outputCanvas = null;
+    outputBlob = null;
+
+    setStatus("Fehler: " + err.message);
+
+  } finally {
+
+    result = null;
+
+    converting = false;
+
+    $("convert").disabled = !sourceCanvas;
+
+  }
+
+};
+
+// ==================================================
+// DATEINAMEN
+// ==================================================
+
+function makeFilename() {
+
+  const name = baseName(sourceFile.name);
+
+  let suffix;
+
+  if (settings.mode === "gray") {
+
+    suffix = "_graustufen";
+
+  } else if (settings.bwMethod === "dither") {
+
+    suffix = "_schwarzweiss_dither";
+
+  } else {
+
+    suffix = "_schwarzweiss";
+
+  }
+
+  return name + suffix + "." + settings.format;
+
+}
+
+// ==================================================
+// SPEICHERN
+// ==================================================
+
+$("save").onclick = () => {
+
+  if (!outputCanvas) return;
+
+  $("filename").value = makeFilename();
+
+  $("saveDialog").showModal();
+
+};
+
+$("cancelSave").onclick = () => {
+
+  $("saveDialog").close();
+
+};
+
+$("confirmSave").onclick = async () => {
+
+  let name = $("filename").value.trim();
+
+  if (!name || !outputCanvas) return;
+
+  // Richtige Dateiendung erzwingen
+
+  name = name.replace(/\.[^.]+$/, "");
+
+  name += "." + settings.format;
+
+  $("filename").value = name;
+
+  $("saveDialog").close();
+
+  try {
+
+    let blob;
+
+    if (settings.format === "png") {
+
+      blob = outputBlob;
+
+    } else {
+
+      setStatus("PDF wird erzeugt ...");
+
+      const jsPDF = window.jspdf?.jsPDF;
+
+      if (!jsPDF) {
+
+        throw new Error("jsPDF nicht geladen.");
+
+      }
+
+      const w = outputCanvas.width;
+      const h = outputCanvas.height;
+
+      const dpi = settings.pdfDpi;
+
+      const widthMM = w / dpi * 25.4;
+      const heightMM = h / dpi * 25.4;
+
+      const pdf = new jsPDF({
+
+        orientation:
+          widthMM > heightMM ? "landscape" : "portrait",
+
+        unit: "mm",
+
+        format: [widthMM, heightMM],
+
+        compress: true
+
+      });
+
+      const data = outputCanvas.toDataURL("image/png");
+
+      pdf.addImage(
+        data,
+        "PNG",
+        0,
+        0,
+        widthMM,
+        heightMM
+      );
+
+      blob = pdf.output("blob");
+
+    }
+
+    if (!blob) {
+
+      throw new Error("Ausgabedatei konnte nicht erzeugt werden.");
+
+    }
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = name;
+
+    document.body.appendChild(a);
+
+    a.click();
+
+    a.remove();
+
+    setTimeout(() => {
+
+      URL.revokeObjectURL(url);
+
+    }, 60000);
+
+    setStatus("Download ausgelöst: " + name);
+
+  } catch(err) {
+
+    setStatus("Speicherfehler: " + err.message);
+
+  }
+
+};
+
+// ==================================================
+// ZOOM UND VERSCHIEBEN
+// ==================================================
+
+let zoom = 1;
+
+let panX = 0;
+let panY = 0;
+
+let pointers = new Map();
+
+let startDistance = 0;
+let startZoom = 1;
+
+let startX = 0;
+let startY = 0;
+
+function updateZoom() {
+
+  $("preview").style.transform =
+    `translate(${panX}px,${panY}px) scale(${zoom})`;
+
+  $("zoomInfo").textContent =
+    Math.round(zoom * 100) + " %";
+
+}
+
+function resetZoom() {
+
+  zoom = 1;
+
+  panX = 0;
+  panY = 0;
+
+  updateZoom();
+
+}
+
+$("resetZoom").onclick = resetZoom;
+
+const area = $("previewArea");
+
+area.addEventListener("pointerdown", e => {
+
+  pointers.set(e.pointerId, {
+    x: e.clientX,
+    y: e.clientY
+  });
+
+  area.setPointerCapture(e.pointerId);
+
+  if (pointers.size === 1) {
+
+    startX = e.clientX - panX;
+    startY = e.clientY - panY;
+
+  }
+
+  if (pointers.size === 2) {
+
+    const pts = [...pointers.values()];
+
+    startDistance = Math.hypot(
+      pts[0].x - pts[1].x,
+      pts[0].y - pts[1].y
+    );
+
+    startZoom = zoom;
+
+  }
+
+});
+
+area.addEventListener("pointermove", e => {
+
+  if (!pointers.has(e.pointerId)) return;
+
+  pointers.set(e.pointerId, {
+    x: e.clientX,
+    y: e.clientY
+  });
+
+  if (pointers.size === 1) {
+
+    panX = e.clientX - startX;
+    panY = e.clientY - startY;
+
+  }
+
+  if (pointers.size === 2) {
+
+    const pts = [...pointers.values()];
+
+    const distance = Math.hypot(
+      pts[0].x - pts[1].x,
+      pts[0].y - pts[1].y
+    );
+
+    if (startDistance > 0) {
+
+      zoom = Math.max(
+        0.25,
+        Math.min(
+          8,
+          startZoom * distance / startDistance
+        )
+      );
+
+    }
+
+  }
+
+  updateZoom();
+
+});
+
+function pointerEnd(e) {
+
+  pointers.delete(e.pointerId);
+
+  if (pointers.size === 1) {
+
+    const p = [...pointers.values()][0];
+
+    startX = p.x - panX;
+    startY = p.y - panY;
+
+  }
+
+}
+
+area.addEventListener("pointerup", pointerEnd);
+
+area.addEventListener("pointercancel", pointerEnd);
+
+area.addEventListener("wheel", e => {
+
+  e.preventDefault();
+
+  zoom = Math.max(
+    0.25,
+    Math.min(
+      8,
+      zoom * (e.deltaY < 0 ? 1.1 : 0.9)
+    )
+  );
+
+  updateZoom();
+
+}, {passive: false});
+
+// ==================================================
+// ENDE
+// ==================================================
+
+setStatus("Bereit");
+
+</script>
+
+</body>
+</html>
