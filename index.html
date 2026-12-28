@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -6,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
-
-<title>Poster Converter 0.7</title>
+<title>Poster Converter 0.6</title>
 
 <script id="defaultSettings" type="application/json">
 {
@@ -16,281 +14,221 @@
   "brightness":0,
   "contrast":0,
   "threshold":160,
-  "maxWidth":8000,
-  "maxPixels":30000000,
+  "maxWidth":5000,
+  "maxPixels":8000000,
   "limitPixels":true,
   "memoryProfile":"balanced",
   "format":"png",
-  "pdfDpi":300
+  "pdfDpi":150
 }
 </script>
 
 <style>
-* { box-sizing:border-box; }
+*{box-sizing:border-box}
 
-html {
-  min-height:100%;
-  background:#e9e9e9;
+body{
+ margin:0;
+ background:#fff;
+ color:#222;
+ font-family:Arial,sans-serif;
+ min-height:100dvh;
+ display:flex;
+ flex-direction:column;
 }
 
-body {
-  margin:0;
-  background:#e9e9e9;
-  color:#222;
-  font-family:Arial,sans-serif;
-  min-height:100dvh;
-  overflow-x:hidden;
-  overflow-y:auto;
+header{
+ padding:12px;
+ border-bottom:1px solid #ccc;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
 }
 
-/* VORSCHAU IM HINTERGRUND */
+h1{font-size:17px;margin:0}
+#zoomInfo{font-size:12px;color:#666}
 
-#previewArea {
-  position:fixed;
-  inset:0;
-  z-index:0;
-  overflow:hidden;
-  background:#e9e9e9;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  touch-action:none;
+/* VORSCHAU */
+
+#previewArea{
+ flex:1;
+ min-height:250px;
+ overflow:hidden;
+ position:relative;
+ background:#e9e9e9;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ touch-action:none;
 }
 
-#preview {
-  display:none;
-  width:100vw;
-  height:auto;
-  max-width:none;
-  max-height:none;
-  object-fit:contain;
-  pointer-events:none;
-  transform-origin:center center;
+#preview{
+ display:none;
+ max-width:100%;
+ max-height:100%;
+ object-fit:contain;
+ pointer-events:none;
+ transform-origin:center center;
 }
 
-#placeholder {
-  color:#777;
-  text-align:center;
-  padding:20px;
+#placeholder{
+ color:#777;
+ text-align:center;
+ padding:20px;
 }
 
-/* ABSTAND VOR DEN BEDIENELEMENTEN */
+/* STATUS */
 
-#previewSpacer {
-  height:62dvh;
-  min-height:350px;
-  position:relative;
-  z-index:1;
-  pointer-events:none;
+#status{
+ padding:8px 12px;
+ font-size:12px;
+ border-top:1px solid #ddd;
+ overflow-wrap:anywhere;
 }
 
 /* BEDIENELEMENTE */
 
-header,
-#status,
-#toolbar,
-details {
-  position:relative;
-  z-index:2;
-  background:rgba(255,255,255,.94);
+#toolbar{
+ display:flex;
+ flex-wrap:wrap;
+ gap:7px;
+ padding:14px 10px 10px;
+ margin-top:12px;
+ border-top:1px solid #ccc;
+ padding-bottom:max(10px,env(safe-area-inset-bottom));
+ background:white;
 }
 
-header {
-  padding:12px;
-  border-bottom:1px solid #ccc;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
+button,.fileButton{
+ background:#eee;
+ border:1px solid #aaa;
+ border-radius:4px;
+ padding:11px 13px;
+ color:#222;
+ font-size:14px;
+ cursor:pointer;
+ text-align:center;
 }
 
-h1 {
-  font-size:17px;
-  margin:0;
+button.primary{
+ background:#333;
+ color:white;
 }
 
-#zoomInfo {
-  font-size:12px;
-  color:#666;
+button:disabled{opacity:.4}
+
+.fileButton{flex:1}
+input[type=file]{display:none}
+
+/* EINSTELLUNGEN */
+
+details{
+ border-top:1px solid #ccc;
+ padding:9px 12px;
+ max-height:35dvh;
+ overflow-y:auto;
+ background:#fafafa;
 }
 
-#status {
-  padding:8px 12px;
-  font-size:12px;
-  border-top:1px solid #ddd;
-  overflow-wrap:anywhere;
+summary{
+ font-weight:bold;
+ cursor:pointer;
+ padding:5px;
 }
 
-#toolbar {
-  display:flex;
-  flex-wrap:wrap;
-  gap:7px;
-  padding:10px;
-  border-top:1px solid #ccc;
-  padding-bottom:max(10px,env(safe-area-inset-bottom));
+.setting{margin:13px 0}
+
+.setting label{
+ display:block;
+ font-size:13px;
+ margin-bottom:5px;
 }
 
-button,
-.fileButton {
-  background:#eee;
-  border:1px solid #aaa;
-  border-radius:4px;
-  padding:11px 13px;
-  color:#222;
-  font-size:14px;
-  cursor:pointer;
-  text-align:center;
-}
-
-button.primary {
-  background:#333;
-  color:white;
-}
-
-button:disabled {
-  opacity:.4;
-}
-
-.fileButton {
-  flex:1;
-}
-
-input[type=file] {
-  display:none;
-}
-
-details {
-  border-top:1px solid #ccc;
-  padding:9px 12px;
-  max-height:40dvh;
-  overflow-y:auto;
-  overscroll-behavior:contain;
-  background:rgba(250,250,250,.96);
-}
-
-summary {
-  font-weight:bold;
-  cursor:pointer;
-  padding:5px;
-}
-
-.setting {
-  margin:13px 0;
-}
-
-.setting label {
-  display:block;
-  font-size:13px;
-  margin-bottom:5px;
-}
-
-.setting input[type=range] {
-  width:100%;
-}
+.setting input[type=range]{width:100%}
 
 .setting input[type=number],
-.setting select {
-  width:100%;
-  padding:9px;
-  font-size:16px;
-  border:1px solid #aaa;
-  border-radius:4px;
-  background:white;
+.setting select{
+ width:100%;
+ padding:9px;
+ font-size:16px;
+ border:1px solid #aaa;
+ border-radius:4px;
+ background:white;
 }
 
-.setting input[type=checkbox] {
-  width:18px;
-  height:18px;
+.setting input[type=checkbox]{
+ width:18px;
+ height:18px;
 }
 
-.value {
-  float:right;
-  color:#555;
+.value{float:right;color:#555}
+
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+
+/* DEBUG */
+
+#debugPanel{
+ background:#f5f5f5;
+ max-height:24dvh;
+ overflow-y:auto;
 }
 
-.row {
-  display:flex;
-  gap:8px;
+#debugLog{
+ background:#111;
+ color:#9ee6a5;
+ font-family:monospace;
+ font-size:10px;
+ line-height:1.5;
+ padding:9px;
+ max-height:130px;
+ overflow:auto;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
 }
 
-.row > * {
-  flex:1;
+#debugPanel button{
+ padding:6px 10px;
+ font-size:11px;
 }
 
-#debugPanel {
-  background:rgba(245,245,245,.97);
-  max-height:24dvh;
-  overflow-y:auto;
+dialog{
+ width:min(90%,400px);
+ border:1px solid #aaa;
+ border-radius:7px;
+ padding:18px;
+ color:#222;
 }
 
-#debugLog {
-  background:#111;
-  color:#9ee6a5;
-  font-family:monospace;
-  font-size:10px;
-  line-height:1.5;
-  padding:9px;
-  max-height:130px;
-  overflow:auto;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
+dialog::backdrop{background:#0008}
+
+dialog input{
+ width:100%;
+ padding:11px;
+ font-size:16px;
+ border:1px solid #aaa;
+ margin:8px 0;
 }
 
-#debugPanel button {
-  padding:6px 10px;
-  font-size:11px;
-}
-
-dialog {
-  width:min(90%,400px);
-  border:1px solid #aaa;
-  border-radius:7px;
-  padding:18px;
-  color:#222;
-}
-
-dialog::backdrop {
-  background:#0008;
-}
-
-dialog input {
-  width:100%;
-  padding:11px;
-  font-size:16px;
-  border:1px solid #aaa;
-  margin:8px 0;
-}
-
-dialog button {
-  margin-top:8px;
-}
-
+dialog button{margin-top:8px}
 </style>
 </head>
 
 <body>
 
-<!-- VORSCHAU -->
-
-<div id="previewArea">
-  <div id="placeholder">
-    <p>Kein Bild geladen</p>
-    <p>Datei auswählen</p>
-  </div>
-  <img id="preview" alt="Vorschau">
-</div>
-
-<!-- FREIER BEREICH ÜBER DEN BEDIENELEMENTEN -->
-
-<div id="previewSpacer"></div>
-
 <header>
-  <h1>Poster Converter 0.7</h1>
-  <span id="zoomInfo">100 %</span>
+<h1>Poster Converter</h1>
+<span id="zoomInfo">100 %</span>
 </header>
 
-<div id="status">Bereit</div>
+<div id="previewArea">
+ <div id="placeholder">
+  <p>Kein Bild geladen</p>
+  <p>Datei auswählen</p>
+ </div>
+ <img id="preview" alt="Vorschau">
+</div>
 
-<!-- EINSTELLUNGEN -->
+<div id="status">Bereit</div>
 
 <details id="settings">
 <summary>Einstellungen</summary>
@@ -298,16 +236,16 @@ dialog button {
 <div class="setting">
 <label>Umwandlung</label>
 <select id="mode">
-  <option value="gray">Graustufen</option>
-  <option value="bw">Schwarz-Weiß</option>
+<option value="gray">Graustufen</option>
+<option value="bw">Schwarz-Weiß</option>
 </select>
 </div>
 
 <div class="setting" id="bwMethodSetting">
 <label>Schwarz-Weiß-Verfahren</label>
 <select id="bwMethod">
-  <option value="dither">Floyd-Steinberg-Dithering</option>
-  <option value="threshold">Einfacher Schwellwert</option>
+<option value="dither">Floyd-Steinberg-Dithering</option>
+<option value="threshold">Einfacher Schwellwert</option>
 </select>
 </div>
 
@@ -342,66 +280,48 @@ Pixelzahl begrenzen
 <div class="setting">
 <label>Speicherprofil</label>
 <select id="memoryProfile">
-  <option value="safe">Safe</option>
-  <option value="balanced">Balanced</option>
-  <option value="quality">Quality</option>
+<option value="safe">Safe</option>
+<option value="balanced">Balanced</option>
+<option value="quality">Quality</option>
 </select>
 </div>
 
 <div class="setting">
 <label>Ausgabeformat</label>
 <select id="format">
-  <option value="png">PNG</option>
-  <option value="pdf">PDF</option>
+<option value="png">PNG</option>
+<option value="pdf">PDF</option>
 </select>
 </div>
 
 <div class="setting" id="pdfSetting">
 <label>PDF-Auflösung</label>
 <select id="pdfDpi">
-  <option value="72">72 DPI</option>
-  <option value="150">150 DPI</option>
-  <option value="200">200 DPI</option>
-  <option value="300">300 DPI</option>
+<option value="72">72 DPI</option>
+<option value="150">150 DPI</option>
+<option value="200">200 DPI</option>
+<option value="300">300 DPI</option>
 </select>
 </div>
 
 <button id="resetSettings">Standardeinstellungen</button>
-
 </details>
 
-<!-- BEDIENUNG -->
-
 <div id="toolbar">
-
 <label class="fileButton">
 Datei auswählen
 <input id="fileInput" type="file" accept="image/*,application/pdf">
 </label>
-
-<button id="convert" class="primary" disabled>
-Umwandeln
-</button>
-
-<button id="save" disabled>
-Speichern
-</button>
-
-<button id="resetZoom">
-Zoom zurücksetzen
-</button>
-
+<button id="convert" class="primary" disabled>Umwandeln</button>
+<button id="save" disabled>Speichern</button>
+<button id="resetZoom">Zoom zurücksetzen</button>
 </div>
 
-<!-- DEBUG -->
-
-<details id="debugPanel" open>
+<details id="debugPanel">
 <summary>DEBUG / Verarbeitung</summary>
 <div id="debugLog">Debug-System wird gestartet ...</div>
 <button id="clearDebug">Debug löschen</button>
 </details>
-
-<!-- PDF-SEITENAUSWAHL -->
 
 <dialog id="pageDialog">
 <h3>Mehrseitiges PDF</h3>
@@ -413,8 +333,6 @@ Zoom zurücksetzen
 <button id="confirmPage" class="primary">Weiter</button>
 </div>
 </dialog>
-
-<!-- SPEICHERDIALOG -->
 
 <dialog id="saveDialog">
 <h3>Ausgabedatei</h3>
@@ -429,1326 +347,744 @@ Zoom zurücksetzen
 <script>
 "use strict";
 
-window.debugLog = function(message) {
-  const box = document.getElementById("debugLog");
-  const line = "[" + new Date().toLocaleTimeString() + "] " + message;
-
-  if(box) {
-    box.textContent += "\n" + line;
-    box.scrollTop = box.scrollHeight;
-  }
-
-  console.log(line);
+window.debugLog=function(message){
+ const box=document.getElementById("debugLog");
+ const line="["+new Date().toLocaleTimeString()+"] "+message;
+ if(box){
+  box.textContent+="\n"+line;
+  box.scrollTop=box.scrollHeight;
+ }
+ console.log(line);
 };
 
-window.addEventListener("error",e => {
-  debugLog("JAVASCRIPT-FEHLER: " + e.message);
+window.addEventListener("error",e=>{
+ debugLog("JAVASCRIPT-FEHLER: "+(e.message||"Unbekannt"));
 });
 
-window.addEventListener("unhandledrejection",e => {
-  debugLog("ASYNC-FEHLER: " +
-    (e.reason?.message || String(e.reason)));
+window.addEventListener("unhandledrejection",e=>{
+ debugLog("ASYNC-FEHLER: "+(e.reason?.message||String(e.reason)));
 });
 
-document.getElementById("clearDebug").onclick = () => {
-  document.getElementById("debugLog").textContent =
-    "Debug-Protokoll gelöscht.";
+document.getElementById("clearDebug").onclick=()=>{
+ document.getElementById("debugLog").textContent="Debug-Protokoll gelöscht.";
 };
 
+debugLog("HTML geladen.");
 </script>
 
-<script
-src="./lib/pdf.min.js"
-onload="debugLog('PDF.js geladen.')"
-onerror="debugLog('FEHLER: PDF.js nicht geladen.')">
-</script>
-
-<script
-src="./lib/jspdf.umd.min.js"
-onload="debugLog('jsPDF geladen.')"
-onerror="debugLog('FEHLER: jsPDF nicht geladen.')">
-</script>
+<script src="./lib/pdf.min.js"></script>
+<script src="./lib/jspdf.umd.min.js"></script>
 
 <script>
 "use strict";
 
-(function() {
+(function(){
 
-const $ = id => document.getElementById(id);
-const log = window.debugLog;
+const $=id=>document.getElementById(id);
+const log=window.debugLog;
 
-let sourceFile = null;
-let sourceCanvas = null;
-let outputCanvas = null;
-let outputBlob = null;
-let pdfDocument = null;
-let previewURL = null;
+let sourceFile=null;
+let sourceCanvas=null;
+let outputCanvas=null;
+let outputBlob=null;
+let pdfDocument=null;
+let previewURL=null;
+let settings={};
+let processing=false;
 
-let selectedPage = 1;
-let settings = {};
-let processing = false;
-let rendering = false;
+const defaults=JSON.parse($("defaultSettings").textContent);
 
-const defaults = JSON.parse(
-  $("defaultSettings").textContent
-);
-
-// --------------------------------------------------
-// START
-// --------------------------------------------------
-
-log("Poster Converter 0.7 gestartet.");
-
-if(window.pdfjsLib) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    "./lib/pdf.worker.min.js";
-
-  log("PDF.js verfügbar: " + pdfjsLib.version);
-} else {
-  log("FEHLER: PDF.js nicht verfügbar.");
+if(!window.pdfjsLib){
+ log("FEHLER: PDF.js nicht verfügbar.");
+}else{
+ pdfjsLib.GlobalWorkerOptions.workerSrc="./lib/pdf.worker.min.js";
+ log("PDF.js verfügbar: "+pdfjsLib.version);
 }
 
-if(window.jspdf) {
-  log("jsPDF verfügbar.");
+if(!window.jspdf) log("FEHLER: jsPDF nicht verfügbar.");
+
+/* EINSTELLUNGEN */
+
+try{
+ const saved=localStorage.getItem("posterSettings");
+ settings=saved?{...defaults,...JSON.parse(saved)}:{...defaults};
+}catch(e){
+ settings={...defaults};
 }
 
-// --------------------------------------------------
-// EINSTELLUNGEN UND MIGRATION
-// --------------------------------------------------
+function applySettings(){
+ [
+ "mode","bwMethod","brightness","contrast","threshold",
+ "maxWidth","maxPixels","memoryProfile","format","pdfDpi"
+ ].forEach(id=>$(id).value=settings[id]);
 
-try {
+ $("limitPixels").checked=settings.limitPixels;
+ updateValues();
+ updateVisibility();
+}
 
-  const saved = localStorage.getItem("posterSettings");
-  const version = localStorage.getItem("posterSettingsVersion");
+function readSettings(){
+ ["mode","bwMethod","memoryProfile","format"].forEach(id=>{
+  settings[id]=$(id).value;
+ });
 
-  settings = saved
-    ? {...defaults,...JSON.parse(saved)}
-    : {...defaults};
+ ["brightness","contrast","threshold","maxWidth","maxPixels","pdfDpi"]
+ .forEach(id=>settings[id]=Number($(id).value));
 
-  // Alte Standardwerte aus Version 0.5 aktualisieren.
-  if(version !== "0.7") {
+ settings.limitPixels=$("limitPixels").checked;
 
-    if(settings.maxWidth === 3000) {
-      settings.maxWidth = 8000;
-    }
+ settings.maxWidth=Math.max(100,Math.min(20000,settings.maxWidth||3000));
+ settings.maxPixels=Math.max(100000,Math.min(100000000,settings.maxPixels||8000000));
 
-    if(settings.maxPixels === 8000000) {
-      settings.maxPixels = 30000000;
-    }
-
-    if(settings.pdfDpi === 150) {
-      settings.pdfDpi = 300;
-    }
-
-    log("Alte Einstellungen auf Version 0.7 aktualisiert.");
-
-  }
-
-  settings.maxWidth = Math.max(100,
-    Math.min(20000,Number(settings.maxWidth) || 8000));
-
-  settings.maxPixels = Math.max(100000,
-    Math.min(100000000,Number(settings.maxPixels) || 30000000));
-
+ try{
   localStorage.setItem("posterSettings",JSON.stringify(settings));
-  localStorage.setItem("posterSettingsVersion","0.7");
+ }catch(e){}
 
-} catch(e) {
-
-  settings = {...defaults};
-  log("Einstellungsfehler: " + e.message);
-
+ updateVisibility();
+ invalidateOutput();
 }
 
-function applySettings() {
+function updateValues(){
+ $("brightnessValue").textContent=settings.brightness;
+ $("contrastValue").textContent=settings.contrast;
+ $("thresholdValue").textContent=settings.threshold;
+}
 
-  [
-    "mode","bwMethod","brightness","contrast",
-    "threshold","maxWidth","maxPixels",
-    "memoryProfile","format","pdfDpi"
-  ].forEach(id => {
-    $(id).value = settings[id];
-  });
+function updateVisibility(){
+ $("bwMethodSetting").hidden=settings.mode!=="bw";
+ $("thresholdSetting").hidden=settings.mode!=="bw"||settings.bwMethod!=="threshold";
+ $("pdfSetting").hidden=settings.format!=="pdf";
+}
 
-  $("limitPixels").checked = settings.limitPixels;
+function invalidateOutput(){
+ outputCanvas=null;
+ outputBlob=null;
+ $("save").disabled=true;
+}
 
+document.querySelectorAll("#settings input,#settings select").forEach(el=>{
+ el.addEventListener("change",()=>{
+  readSettings();
   updateValues();
-  updateVisibility();
+ });
+ el.addEventListener("input",updateValues);
+});
 
-}
+const profiles={
+ safe:{maxWidth:2000,maxPixels:4000000},
+ balanced:{maxWidth:5000,maxPixels:8000000},
+ quality:{maxWidth:20000,maxPixels:100000000}
+};
 
-function saveSettings() {
+$("memoryProfile").addEventListener("change",()=>{
+ const p=profiles[$("memoryProfile").value];
+ $("maxWidth").value=p.maxWidth;
+ $("maxPixels").value=p.maxPixels;
+ readSettings();
+});
 
-  try {
-    localStorage.setItem(
-      "posterSettings",
-      JSON.stringify(settings)
-    );
-
-    localStorage.setItem("posterSettingsVersion","0.7");
-
-  } catch(e) {
-    log("localStorage-Fehler: " + e.message);
-  }
-
-}
-
-function updateValues() {
-
-  $("brightnessValue").textContent = settings.brightness;
-  $("contrastValue").textContent = settings.contrast;
-  $("thresholdValue").textContent = settings.threshold;
-
-}
-
-function updateVisibility() {
-
-  $("bwMethodSetting").hidden = settings.mode !== "bw";
-
-  $("thresholdSetting").hidden =
-    settings.mode !== "bw" ||
-    settings.bwMethod !== "threshold";
-
-  $("pdfSetting").hidden = settings.format !== "pdf";
-
-}
-
-function invalidateOutput() {
-
-  outputCanvas = null;
-  outputBlob = null;
-  $("save").disabled = true;
-
-}
-
-function readSettings() {
-
-  [
-    "mode","bwMethod","memoryProfile","format"
-  ].forEach(id => {
-    settings[id] = $(id).value;
-  });
-
-  [
-    "brightness","contrast","threshold",
-    "maxWidth","maxPixels","pdfDpi"
-  ].forEach(id => {
-    settings[id] = Number($(id).value);
-  });
-
-  settings.limitPixels = $("limitPixels").checked;
-
-  settings.maxWidth = Math.max(100,
-    Math.min(20000,settings.maxWidth || 8000));
-
-  settings.maxPixels = Math.max(100000,
-    Math.min(100000000,settings.maxPixels || 30000000));
-
-  settings.pdfDpi = Math.max(72,
-    Math.min(300,settings.pdfDpi || 300));
-
-  saveSettings();
-  updateVisibility();
-  invalidateOutput();
-
-}
+$("resetSettings").onclick=()=>{
+ settings={...defaults};
+ applySettings();
+ try{localStorage.setItem("posterSettings",JSON.stringify(settings));}catch(e){}
+ invalidateOutput();
+ log("Standardeinstellungen wiederhergestellt.");
+};
 
 applySettings();
 
-log("Einstellungen initialisiert.");
+/* STATUS UND DIMENSIONEN */
 
-// --------------------------------------------------
-// EINSTELLUNGEN ÄNDERN
-// --------------------------------------------------
+function setStatus(message){
+ $("status").textContent=message;
+ log("STATUS: "+message);
+}
 
-const pdfRenderSettings = [
-  "maxWidth",
-  "maxPixels",
-  "limitPixels",
-  "pdfDpi",
-  "memoryProfile"
-];
+function baseName(name){
+ return name.replace(/\.[^.]+$/,"");
+}
 
-document.querySelectorAll(
-  "#settings input,#settings select"
-).forEach(el => {
+function calculateDimensions(width,height){
+ let scale=Math.min(1,settings.maxWidth/width);
 
-  el.addEventListener("input",() => {
-    updateValues();
-  });
+ if(settings.limitPixels){
+  scale=Math.min(scale,Math.sqrt(settings.maxPixels/(width*height)));
+ }
 
-  el.addEventListener("change",async () => {
+ return {
+  width:Math.max(1,Math.floor(width*scale)),
+  height:Math.max(1,Math.floor(height*scale))
+ };
+}
 
-    const id = el.id;
+function checkCanvasSize(w,h){
+ const pixels=w*h;
+ if(!Number.isSafeInteger(pixels)||pixels>100000000){
+  throw new Error("Die Bildgröße überschreitet die maximale Grenze von 100 Millionen Pixeln.");
+ }
+ if(w>32767||h>32767){
+  throw new Error("Eine Bildseite ist für den Browser zu groß.");
+ }
+ return pixels;
+}
 
-    readSettings();
-    updateValues();
+/* DATEIAUSWAHL */
 
-    if(
-      pdfDocument &&
-      pdfRenderSettings.includes(id)
-    ) {
+$("fileInput").addEventListener("change",async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
 
-      log("PDF-Einstellungen geändert. Erneutes Rendern.");
+ sourceFile=file;
+ sourceCanvas=null;
+ pdfDocument=null;
+ invalidateOutput();
+ $("convert").disabled=true;
 
-      await rerenderPDF();
+ log("--------------------------------");
+ log("Datei: "+file.name);
+ log("Dateigröße: "+(file.size/1048576).toFixed(2)+" MB");
 
+ setStatus("Datei wird geladen ...");
+
+ try{
+  if(file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf")){
+   await loadPDF(file);
+  }else if(file.type.startsWith("image/")||/\.(jpg|jpeg|png|webp|gif|heic|heif|tif|tiff)$/i.test(file.name)){
+   await loadImage(file);
+  }else{
+   throw new Error("Dateiformat nicht unterstützt.");
+  }
+
+  $("convert").disabled=false;
+  setStatus("Datei geladen: "+sourceCanvas.width+" × "+sourceCanvas.height+" Pixel");
+
+ }catch(err){
+  log("DATEIFEHLER: "+err.message);
+  sourceCanvas=null;
+  $("convert").disabled=true;
+  setStatus("Fehler: "+err.message);
+ }
+ e.target.value="";
+});
+
+/* BILDER LADEN */
+
+async function loadImage(file){
+ let bitmap=null;
+ let image=null;
+ let url=null;
+
+ try{
+  if(window.createImageBitmap){
+   try{bitmap=await createImageBitmap(file);}catch(e){log("Bitmap-Fallback: "+e.message);}
+  }
+
+  let width,height;
+
+  if(bitmap){
+   width=bitmap.width;
+   height=bitmap.height;
+  }else{
+   url=URL.createObjectURL(file);
+   image=new Image();
+
+   await new Promise((resolve,reject)=>{
+    image.onload=resolve;
+    image.onerror=()=>reject(new Error("Bildformat kann nicht gelesen werden."));
+    image.src=url;
+   });
+
+   width=image.naturalWidth;
+   height=image.naturalHeight;
+  }
+
+  log("Originalgröße: "+width+" × "+height);
+
+  const d=calculateDimensions(width,height);
+  checkCanvasSize(d.width,d.height);
+
+  sourceCanvas=document.createElement("canvas");
+  sourceCanvas.width=d.width;
+  sourceCanvas.height=d.height;
+
+  const ctx=sourceCanvas.getContext("2d");
+  if(!ctx)throw new Error("Canvas nicht verfügbar.");
+
+  ctx.fillStyle="#fff";
+  ctx.fillRect(0,0,d.width,d.height);
+  ctx.drawImage(bitmap||image,0,0,d.width,d.height);
+
+  log("Bild geladen: "+d.width+" × "+d.height);
+  showPreview(sourceCanvas);
+
+ }finally{
+  if(bitmap)bitmap.close();
+  if(url)URL.revokeObjectURL(url);
+ }
+}
+
+/* PDF LADEN */
+
+async function loadPDF(file){
+ if(!window.pdfjsLib)throw new Error("PDF.js wurde nicht geladen.");
+
+ const data=await file.arrayBuffer();
+
+ pdfDocument=await pdfjsLib.getDocument({
+  data:new Uint8Array(data)
+ }).promise;
+
+ const count=pdfDocument.numPages;
+ log("PDF geöffnet. Seiten: "+count);
+
+ let pageNumber=1;
+
+ if(count>1){
+  $("pageDescription").textContent="Dieses PDF hat "+count+" Seiten. Es wird nur eine Seite verarbeitet.";
+  $("pageNumber").value=1;
+  $("pageNumber").max=count;
+
+  const selected=await new Promise(resolve=>{
+   let finished=false;
+
+   function finish(value){
+    if(finished)return;
+    finished=true;
+    $("pageDialog").close();
+    resolve(value);
+   }
+
+   $("confirmPage").onclick=()=>{
+    const n=Number($("pageNumber").value);
+    if(!Number.isInteger(n)||n<1||n>count){
+     alert("Bitte eine gültige Seitennummer eingeben.");
+     return;
     }
+    pageNumber=n;
+    finish(true);
+   };
 
+   $("cancelPage").onclick=()=>finish(false);
+   $("pageDialog").oncancel=()=>finish(false);
+   $("pageDialog").showModal();
   });
 
-});
-
-const profiles = {
-  safe:{maxWidth:3000,maxPixels:8000000},
-  balanced:{maxWidth:8000,maxPixels:30000000},
-  quality:{maxWidth:12000,maxPixels:30000000}
-};
-
-$("memoryProfile").addEventListener("change",async () => {
-
-  const p = profiles[$("memoryProfile").value];
-
-  $("maxWidth").value = p.maxWidth;
-  $("maxPixels").value = p.maxPixels;
-
-  readSettings();
-
-  if(pdfDocument) {
-    await rerenderPDF();
+  if(!selected){
+   pdfDocument.destroy();
+   pdfDocument=null;
+   throw new Error("PDF-Seitenauswahl abgebrochen.");
   }
+ }
 
-});
-
-$("resetSettings").onclick = async () => {
-
-  settings = {...defaults};
-
-  applySettings();
-  saveSettings();
-  invalidateOutput();
-
-  log("Standardeinstellungen wiederhergestellt.");
-
-  if(pdfDocument) {
-    await rerenderPDF();
-  }
-
-};
-
-// --------------------------------------------------
-// STATUS UND GRÖSSEN
-// --------------------------------------------------
-
-function setStatus(message) {
-
-  $("status").textContent = message;
-  log("STATUS: " + message);
-
+ await renderPDFPage(pageNumber);
 }
 
-function baseName(name) {
-  return name.replace(/\.[^.]+$/,"");
-}
+async function renderPDFPage(number){
+ log("PDF-Seite "+number+" wird gerendert.");
 
-function calculateDimensions(width,height) {
+ const page=await pdfDocument.getPage(number);
 
-  // Absolute Sicherheitsgrenzen.
-  const MAX_PIXELS = 30000000;
-  const MAX_SIDE = 20000;
+ try{
+  const base=page.getViewport({scale:1});
+  const d=calculateDimensions(base.width,base.height);
 
-  let scale = Math.min(
-    1,
-    settings.maxWidth / width,
-    MAX_SIDE / width,
-    MAX_SIDE / height,
-    Math.sqrt(MAX_PIXELS/(width*height))
+  const scale=Math.min(
+   settings.pdfDpi/72,
+   d.width/base.width,
+   d.height/base.height
   );
 
-  if(settings.limitPixels) {
+  const viewport=page.getViewport({scale});
 
-    scale = Math.min(
-      scale,
-      Math.sqrt(settings.maxPixels/(width*height))
-    );
+  const w=Math.max(1,Math.floor(viewport.width));
+  const h=Math.max(1,Math.floor(viewport.height));
 
-  }
+  checkCanvasSize(w,h);
 
-  return {
-    width:Math.max(1,Math.floor(width*scale)),
-    height:Math.max(1,Math.floor(height*scale))
-  };
+  sourceCanvas=document.createElement("canvas");
+  sourceCanvas.width=w;
+  sourceCanvas.height=h;
 
-}
+  const ctx=sourceCanvas.getContext("2d");
+  if(!ctx)throw new Error("PDF-Canvas nicht verfügbar.");
 
-// --------------------------------------------------
-// DATEIAUSWAHL
-// --------------------------------------------------
-
-$("fileInput").addEventListener("change",async function(e) {
-
-  log("--------------------------------");
-  log("DATEIAUSWAHL ERKANNT.");
-
-  const file = e.target.files[0];
-
-  if(!file) return;
-
-  sourceFile = file;
-  sourceCanvas = null;
-  pdfDocument = null;
-  selectedPage = 1;
-
-  invalidateOutput();
-
-  $("convert").disabled = true;
-
-  if(previewURL) {
-    URL.revokeObjectURL(previewURL);
-    previewURL = null;
-  }
-
-  $("preview").style.display = "none";
-  $("placeholder").style.display = "block";
-
-  log("Dateiname: " + file.name);
-  log("Dateigröße: " + (file.size/1048576).toFixed(2) + " MB");
-
-  setStatus("Datei wird geladen ...");
-
-  try {
-
-    if(
-      file.type === "application/pdf" ||
-      file.name.toLowerCase().endsWith(".pdf")
-    ) {
-
-      log("PDF-Datei erkannt.");
-      await loadPDF(file);
-
-    } else if(
-      file.type.startsWith("image/") ||
-      /\.(jpg|jpeg|png|webp|gif|tif|tiff)$/i.test(file.name)
-    ) {
-
-      log("Bilddatei erkannt.");
-      await loadImage(file);
-
-    } else {
-
-      throw new Error("Dateiformat nicht unterstützt.");
-
-    }
-
-    if(sourceCanvas) {
-
-      $("convert").disabled = false;
-
-      setStatus(
-        "Geladen: " +
-        sourceCanvas.width + " × " +
-        sourceCanvas.height + " Pixel"
-      );
-
-    }
-
-  } catch(err) {
-
-    log("DATEIFEHLER: " + err.message);
-
-    sourceCanvas = null;
-    $("convert").disabled = true;
-
-    setStatus("Fehler: " + err.message);
-
-  }
-
-  e.target.value = "";
-
-});
-
-// --------------------------------------------------
-// BILDER LADEN
-// --------------------------------------------------
-
-async function loadImage(file) {
-
-  let bitmap = null;
-  let image = null;
-  let url = null;
-
-  try {
-
-    if(window.createImageBitmap) {
-
-      try {
-        bitmap = await createImageBitmap(file);
-      } catch(err) {
-        log("ImageBitmap nicht verfügbar: " + err.message);
-      }
-
-    }
-
-    let width,height;
-
-    if(bitmap) {
-
-      width = bitmap.width;
-      height = bitmap.height;
-
-    } else {
-
-      url = URL.createObjectURL(file);
-      image = new Image();
-
-      await new Promise((resolve,reject) => {
-
-        image.onload = resolve;
-
-        image.onerror = () => reject(
-          new Error("Bild kann nicht gelesen werden.")
-        );
-
-        image.src = url;
-
-      });
-
-      width = image.naturalWidth;
-      height = image.naturalHeight;
-
-    }
-
-    log("Originalgröße: " + width + " × " + height);
-
-    const d = calculateDimensions(width,height);
-
-    log("Zielgröße: " + d.width + " × " + d.height);
-
-    sourceCanvas = document.createElement("canvas");
-    sourceCanvas.width = d.width;
-    sourceCanvas.height = d.height;
-
-    const ctx = sourceCanvas.getContext("2d");
-
-    if(!ctx) throw new Error("Canvas nicht verfügbar.");
-
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(0,0,d.width,d.height);
-
-    ctx.drawImage(
-      bitmap || image,
-      0,0,d.width,d.height
-    );
-
-    showPreview(sourceCanvas);
-
-  } finally {
-
-    if(bitmap) bitmap.close();
-    if(url) URL.revokeObjectURL(url);
-
-  }
-
-}
-
-// --------------------------------------------------
-// PDF LADEN
-// --------------------------------------------------
-
-async function loadPDF(file) {
-
-  if(!window.pdfjsLib) {
-    throw new Error("PDF.js wurde nicht geladen.");
-  }
-
-  log("PDF wird eingelesen.");
-
-  const data = await file.arrayBuffer();
-
-  pdfDocument = await pdfjsLib.getDocument({
-    data:new Uint8Array(data)
+  await page.render({
+   canvasContext:ctx,
+   viewport:viewport,
+   background:"#ffffff"
   }).promise;
 
-  const count = pdfDocument.numPages;
+  log("PDF gerendert: "+w+" × "+h+" Pixel.");
 
-  log("PDF geöffnet. Seiten: " + count);
+ }finally{
+  page.cleanup();
+ }
 
-  let pageNumber = 1;
-
-  if(count > 1) {
-
-    $("pageDescription").textContent =
-      "Dieses PDF hat " + count +
-      " Seiten. Es wird nur eine Seite verarbeitet.";
-
-    $("pageNumber").value = 1;
-    $("pageNumber").min = 1;
-    $("pageNumber").max = count;
-
-    const selected = await new Promise(resolve => {
-
-      let finished = false;
-
-      function finish(value) {
-        if(finished) return;
-        finished = true;
-        $("pageDialog").close();
-        resolve(value);
-      }
-
-      $("confirmPage").onclick = () => {
-
-        const n = Number($("pageNumber").value);
-
-        if(!Number.isInteger(n) || n < 1 || n > count) {
-          alert("Bitte eine gültige Seitennummer eingeben.");
-          return;
-        }
-
-        pageNumber = n;
-        finish(true);
-
-      };
-
-      $("cancelPage").onclick = () => finish(false);
-      $("pageDialog").oncancel = () => finish(false);
-
-      $("pageDialog").showModal();
-
-    });
-
-    if(!selected) {
-
-      await pdfDocument.destroy();
-      pdfDocument = null;
-
-      throw new Error("PDF-Seitenauswahl abgebrochen.");
-
-    }
-
-  }
-
-  selectedPage = pageNumber;
-
-  await renderPDFPage(selectedPage);
-
+ showPreview(sourceCanvas);
 }
 
-// --------------------------------------------------
-// PDF SEITE RENDERN
-// --------------------------------------------------
+/* VORSCHAU */
 
-async function renderPDFPage(number) {
-
-  if(!pdfDocument || rendering) return;
-
-  rendering = true;
-
-  try {
-
-    log("PDF-Seite " + number + " wird gerendert.");
-
-    const page = await pdfDocument.getPage(number);
-
-    try {
-
-      const base = page.getViewport({scale:1});
-
-      log(
-        "PDF-Seitengröße (Basis): " +
-        Math.round(base.width) + " × " +
-        Math.round(base.height)
-      );
-
-      const d = calculateDimensions(
-        base.width,
-        base.height
-      );
-
-      const scale = Math.min(
-        settings.pdfDpi/72,
-        d.width/base.width,
-        d.height/base.height
-      );
-
-      const viewport = page.getViewport({scale});
-
-      const width = Math.max(1,Math.floor(viewport.width));
-      const height = Math.max(1,Math.floor(viewport.height));
-
-      log(
-        "Gerenderte PDF-Größe: " +
-        width + " × " + height + " Pixel"
-      );
-
-      const canvas = document.createElement("canvas");
-
-      canvas.width = width;
-      canvas.height = height;
-
-      const ctx = canvas.getContext("2d");
-
-      if(!ctx) throw new Error("PDF-Canvas nicht verfügbar.");
-
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(0,0,width,height);
-
-      await page.render({
-        canvasContext:ctx,
-        viewport:viewport,
-        background:"#ffffff"
-      }).promise;
-
-      sourceCanvas = canvas;
-
-      log("PDF-Seite fertig gerendert.");
-
-    } finally {
-
-      page.cleanup();
-
+function showPreview(canvas){
+ return new Promise(resolve=>{
+  try{
+   canvas.toBlob(blob=>{
+    if(!blob){
+     log("VORSCHAU-FEHLER: PNG konnte nicht erzeugt werden.");
+     resolve(false);
+     return;
     }
 
-    showPreview(sourceCanvas);
+    if(previewURL)URL.revokeObjectURL(previewURL);
 
-    setStatus(
-      "PDF geladen: " +
-      sourceCanvas.width + " × " +
-      sourceCanvas.height + " Pixel"
-    );
+    previewURL=URL.createObjectURL(blob);
 
-    $("convert").disabled = false;
-
-  } finally {
-
-    rendering = false;
-
-  }
-
-}
-
-async function rerenderPDF() {
-
-  if(!pdfDocument || processing || rendering) return;
-
-  try {
-
-    invalidateOutput();
-
-    $("convert").disabled = true;
-
-    setStatus("PDF wird mit neuen Einstellungen gerendert ...");
-
-    await renderPDFPage(selectedPage);
-
-  } catch(err) {
-
-    log("PDF-RENDERFEHLER: " + err.message);
-    setStatus("PDF-Fehler: " + err.message);
-
-  } finally {
-
-    $("convert").disabled = !sourceCanvas;
-
-  }
-
-}
-
-// --------------------------------------------------
-// VORSCHAU
-// --------------------------------------------------
-
-function showPreview(canvas,existingBlob=null) {
-
-  const finish = blob => {
-
-    if(!blob) {
-      log("Vorschau konnte nicht erzeugt werden.");
-      return;
-    }
-
-    if(previewURL) {
-      URL.revokeObjectURL(previewURL);
-    }
-
-    previewURL = URL.createObjectURL(blob);
-
-    $("preview").onload = () => {
-      resetZoom();
-      log("Vorschau aktualisiert.");
+    $("preview").onload=()=>{
+     fitPreview();
+     log("Vorschau aktualisiert.");
+     resolve(true);
     };
 
-    $("preview").src = previewURL;
+    $("preview").src=previewURL;
+    $("preview").style.display="block";
+    $("placeholder").style.display="none";
 
-    $("preview").style.display = "block";
-    $("placeholder").style.display = "none";
-
-  };
-
-  if(existingBlob) {
-    finish(existingBlob);
-    return;
+   },"image/png");
+  }catch(e){
+   log("VORSCHAU-FEHLER: "+e.message);
+   resolve(false);
   }
-
-  try {
-
-    canvas.toBlob(blob => finish(blob),"image/png");
-
-  } catch(err) {
-
-    log("PNG-Vorschaufehler: " + err.message);
-
-  }
-
+ });
 }
 
-// --------------------------------------------------
-// BILDUMWANDLUNG
-// --------------------------------------------------
+function fitPreview(){
+ const img=$("preview");
+ const area=$("previewArea");
 
-function convertImage(source) {
+ if(!img.naturalWidth||!img.naturalHeight)return;
 
-  log("Umwandlung gestartet.");
+ const scale=Math.min(
+  area.clientWidth/img.naturalWidth,
+  area.clientHeight/img.naturalHeight
+ );
 
-  const w = source.width;
-  const h = source.height;
+ zoom=scale;
+ panX=0;
+ panY=0;
+ updateZoom();
+}
 
-  const canvas = document.createElement("canvas");
+/* BILDUMWANDLUNG */
 
-  canvas.width = w;
-  canvas.height = h;
+function convertImage(source){
+ const w=source.width;
+ const h=source.height;
 
-  const ctx = canvas.getContext("2d",{
-    willReadFrequently:true
-  });
+ checkCanvasSize(w,h);
 
-  if(!ctx) throw new Error("Canvas-Kontext fehlt.");
+ const canvas=document.createElement("canvas");
+ canvas.width=w;
+ canvas.height=h;
 
-  ctx.drawImage(source,0,0);
+ const ctx=canvas.getContext("2d",{willReadFrequently:true});
+ if(!ctx)throw new Error("Canvas-Kontext fehlt.");
 
-  const image = ctx.getImageData(0,0,w,h);
-  const p = image.data;
+ ctx.drawImage(source,0,0);
 
-  const brightness = settings.brightness;
-  const contrast = settings.contrast;
+ let image;
+ try{
+  image=ctx.getImageData(0,0,w,h);
+ }catch(e){
+  throw new Error("Nicht genügend Speicher für die Bildverarbeitung. Bitte kleinere Pixelzahl wählen.");
+ }
 
-  const factor =
-    (259*(contrast+255)) /
-    (255*(259-contrast));
+ const p=image.data;
+ const brightness=settings.brightness;
+ const contrast=settings.contrast;
 
-  function getGray(i) {
+ const factor=(259*(contrast+255))/(255*(259-contrast));
 
-    const alpha = p[i+3]/255;
+ function getGray(i){
+  const alpha=p[i+3]/255;
+  const original=.2126*p[i]+.7152*p[i+1]+.0722*p[i+2];
+  const whiteComposite=original*alpha+255*(1-alpha);
 
-    const original =
-      .2126*p[i] +
-      .7152*p[i+1] +
-      .0722*p[i+2];
+  return Math.max(0,Math.min(255,
+   factor*(whiteComposite+brightness-128)+128
+  ));
+ }
 
-    const whiteComposite =
-      original*alpha + 255*(1-alpha);
+ if(settings.mode==="gray"){
+  log("Graustufenverarbeitung.");
 
-    return Math.max(0,Math.min(255,
-      factor*(whiteComposite+brightness-128)+128
-    ));
-
+  for(let i=0;i<p.length;i+=4){
+   const v=getGray(i);
+   p[i]=v;p[i+1]=v;p[i+2]=v;p[i+3]=255;
   }
 
-  if(settings.mode === "gray") {
+ }else if(settings.bwMethod==="threshold"){
+  log("Schwellwertverarbeitung.");
 
-    log("Graustufen.");
-
-    for(let i=0;i<p.length;i+=4) {
-
-      const v = getGray(i);
-
-      p[i] = p[i+1] = p[i+2] = v;
-      p[i+3] = 255;
-
-    }
-
-  } else if(settings.bwMethod === "threshold") {
-
-    log("Schwarz-Weiß: Schwellwert.");
-
-    for(let i=0;i<p.length;i+=4) {
-
-      const v = getGray(i) >= settings.threshold ? 255 : 0;
-
-      p[i] = p[i+1] = p[i+2] = v;
-      p[i+3] = 255;
-
-    }
-
-  } else {
-
-    log("Floyd-Steinberg-Dithering.");
-
-    let current = new Float32Array(w+2);
-    let next = new Float32Array(w+2);
-
-    for(let y=0;y<h;y++) {
-
-      for(let x=0;x<w;x++) {
-
-        const i = (y*w+x)*4;
-
-        const old = Math.max(0,Math.min(
-          255,getGray(i)+current[x+1]
-        ));
-
-        const value =
-          old >= settings.threshold ? 255 : 0;
-
-        const error = old-value;
-
-        p[i] = p[i+1] = p[i+2] = value;
-        p[i+3] = 255;
-
-        current[x+2] += error*7/16;
-        next[x] += error*3/16;
-        next[x+1] += error*5/16;
-        next[x+2] += error/16;
-
-      }
-
-      current = next;
-      next = new Float32Array(w+2);
-
-    }
-
+  for(let i=0;i<p.length;i+=4){
+   const v=getGray(i)>=settings.threshold?255:0;
+   p[i]=v;p[i+1]=v;p[i+2]=v;p[i+3]=255;
   }
 
+ }else{
+  log("Floyd-Steinberg-Dithering.");
+
+  let current=new Float32Array(w+2);
+  let next=new Float32Array(w+2);
+
+  for(let y=0;y<h;y++){
+   for(let x=0;x<w;x++){
+    const i=(y*w+x)*4;
+    const old=Math.max(0,Math.min(255,getGray(i)+current[x+1]));
+    const value=old>=settings.threshold?255:0;
+    const error=old-value;
+
+    p[i]=value;p[i+1]=value;p[i+2]=value;p[i+3]=255;
+
+    current[x+2]+=error*7/16;
+    next[x]+=error*3/16;
+    next[x+1]+=error*5/16;
+    next[x+2]+=error/16;
+   }
+
+   current=next;
+   next=new Float32Array(w+2);
+  }
+ }
+
+ try{
   ctx.putImageData(image,0,0);
+ }catch(e){
+  throw new Error("Nicht genügend Speicher zum Schreiben des Bildes.");
+ }
 
-  log("Pixelverarbeitung abgeschlossen.");
-
-  return canvas;
-
+ log("Pixelverarbeitung abgeschlossen.");
+ return canvas;
 }
 
-// --------------------------------------------------
-// PNG ERZEUGUNG
-// --------------------------------------------------
+/* UMWANDLUNG STARTEN */
 
-function canvasToBlob(canvas) {
+$("convert").onclick=async()=>{
+ if(!sourceCanvas||processing)return;
 
-  return new Promise(resolve => {
+ processing=true;
+ $("convert").disabled=true;
+ $("save").disabled=true;
 
-    try {
+ try{
+  readSettings();
 
-      canvas.toBlob(blob => resolve(blob),"image/png");
+  setStatus("Umwandlung läuft ...");
+  await new Promise(resolve=>setTimeout(resolve,50));
 
-    } catch(err) {
+  outputCanvas=convertImage(sourceCanvas);
 
-      log("PNG-Fehler: " + err.message);
-      resolve(null);
-
-    }
-
+  outputBlob=await new Promise(resolve=>{
+   try{
+    outputCanvas.toBlob(resolve,"image/png");
+   }catch(e){
+    resolve(null);
+   }
   });
 
-}
-
-function resizeWorkingCanvas(source,factor) {
-
-  const canvas = document.createElement("canvas");
-
-  canvas.width = Math.max(1,
-    Math.floor(source.width*factor));
-
-  canvas.height = Math.max(1,
-    Math.floor(source.height*factor));
-
-  const ctx = canvas.getContext("2d");
-
-  if(!ctx) throw new Error("Canvas nicht verfügbar.");
-
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0,0,canvas.width,canvas.height);
-
-  ctx.drawImage(
-    source,
-    0,0,
-    canvas.width,
-    canvas.height
-  );
-
-  return canvas;
-
-}
-
-// --------------------------------------------------
-// UMWANDLUNG STARTEN
-// --------------------------------------------------
-
-$("convert").onclick = async function() {
-
-  if(!sourceCanvas || processing) return;
-
-  processing = true;
-
-  $("convert").disabled = true;
-  $("save").disabled = true;
-
-  try {
-
-    readSettings();
-
-    setStatus("Umwandlung läuft ...");
-
-    await new Promise(resolve => setTimeout(resolve,50));
-
-    let workingSource = sourceCanvas;
-
-    outputBlob = null;
-
-    for(let attempt=1;attempt<=3;attempt++) {
-
-      log("PNG-Erzeugung: Versuch " + attempt);
-
-      try {
-
-        outputCanvas = convertImage(workingSource);
-
-        outputBlob = await canvasToBlob(outputCanvas);
-
-        if(outputBlob) break;
-
-      } catch(err) {
-
-        log("Verarbeitungsfehler: " + err.message);
-
-      }
-
-      if(attempt < 3) {
-
-        log("Auflösung wird auf 75 % reduziert.");
-
-        workingSource = resizeWorkingCanvas(
-          workingSource,
-          .75
-        );
-
-      }
-
-    }
-
-    if(!outputBlob) {
-      throw new Error(
-        "PNG konnte auch mit reduzierter Auflösung nicht erzeugt werden."
-      );
-    }
-
-    showPreview(outputCanvas,outputBlob);
-
-    $("save").disabled = false;
-
-    setStatus(
-      "Fertig: " +
-      outputCanvas.width + " × " +
-      outputCanvas.height + " Pixel"
-    );
-
-    log("Umwandlung erfolgreich.");
-
-  } catch(err) {
-
-    log("UMWANDLUNGSFEHLER: " + err.message);
-    setStatus("Fehler: " + err.message);
-
-  } finally {
-
-    processing = false;
-    $("convert").disabled = false;
-
+  if(!outputBlob){
+   throw new Error("PNG konnte nicht erzeugt werden. Bitte Pixelzahl oder Ausgabebreite reduzieren.");
   }
 
+  await showPreview(outputCanvas);
+
+  $("save").disabled=false;
+
+  setStatus("Fertig: "+outputCanvas.width+" × "+outputCanvas.height+" Pixel");
+
+ }catch(err){
+  log("UMWANDLUNGSFEHLER: "+err.message);
+  setStatus("Fehler: "+err.message);
+ }finally{
+  processing=false;
+  $("convert").disabled=false;
+ }
 };
 
-// --------------------------------------------------
-// DATEINAME
-// --------------------------------------------------
+/* DATEINAME */
 
-function makeFilename() {
+function makeFilename(){
+ const suffix=settings.mode==="gray"
+  ?"_graustufen"
+  :settings.bwMethod==="dither"
+   ?"_schwarzweiss_dither"
+   :"_schwarzweiss";
 
-  const suffix = settings.mode === "gray"
-    ? "_graustufen"
-    : settings.bwMethod === "dither"
-      ? "_schwarzweiss_dither"
-      : "_schwarzweiss";
-
-  return baseName(sourceFile.name) +
-    suffix + "." + settings.format;
-
+ return baseName(sourceFile.name)+suffix+"."+settings.format;
 }
 
-// --------------------------------------------------
-// SPEICHERN
-// --------------------------------------------------
+/* SPEICHERN */
 
-$("save").onclick = function() {
-
-  if(!outputCanvas) return;
-
-  $("filename").value = makeFilename();
-
-  $("saveDialog").showModal();
-
+$("save").onclick=()=>{
+ if(!outputCanvas)return;
+ $("filename").value=makeFilename();
+ $("saveDialog").showModal();
 };
 
-$("cancelSave").onclick = function() {
-  $("saveDialog").close();
-};
+$("cancelSave").onclick=()=>$("saveDialog").close();
 
-$("confirmSave").onclick = async function() {
+$("confirmSave").onclick=async()=>{
+ let name=$("filename").value.trim();
+ if(!name){
+  alert("Bitte einen Dateinamen eingeben.");
+  return;
+ }
 
-  let name = $("filename").value.trim();
+ name=name.replace(/\.[^.]+$/,"")+"."+settings.format;
+ $("saveDialog").close();
 
-  if(!name) {
-    alert("Bitte einen Dateinamen eingeben.");
-    return;
+ try{
+  let blob;
+
+  if(settings.format==="png"){
+   blob=outputBlob;
+  }else{
+   log("PDF wird erzeugt.");
+
+   if(!window.jspdf?.jsPDF)throw new Error("jsPDF ist nicht verfügbar.");
+
+   const jsPDF=window.jspdf.jsPDF;
+   const w=outputCanvas.width;
+   const h=outputCanvas.height;
+   const dpi=settings.pdfDpi;
+
+   const widthMM=w/dpi*25.4;
+   const heightMM=h/dpi*25.4;
+
+   const pdf=new jsPDF({
+    orientation:widthMM>heightMM?"landscape":"portrait",
+    unit:"mm",
+    format:[widthMM,heightMM],
+    compress:true
+   });
+
+   const imageData=outputCanvas.toDataURL("image/png");
+   pdf.addImage(imageData,"PNG",0,0,widthMM,heightMM);
+   blob=pdf.output("blob");
   }
 
-  name = name.replace(/\.[^.]+$/,"") +
-    "." + settings.format;
+  if(!blob)throw new Error("Ausgabedatei fehlt.");
 
-  $("saveDialog").close();
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=name;
 
-  try {
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 
-    let blob;
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
 
-    if(settings.format === "png") {
+  setStatus("Download ausgelöst: "+name);
+  log("Download ausgelöst: "+name);
 
-      blob = outputBlob;
-
-    } else {
-
-      log("PDF wird erzeugt.");
-
-      if(!window.jspdf || !window.jspdf.jsPDF) {
-        throw new Error("jsPDF ist nicht verfügbar.");
-      }
-
-      const jsPDF = window.jspdf.jsPDF;
-
-      const w = outputCanvas.width;
-      const h = outputCanvas.height;
-      const dpi = settings.pdfDpi;
-
-      const widthMM = w/dpi*25.4;
-      const heightMM = h/dpi*25.4;
-
-      const pdf = new jsPDF({
-        orientation:widthMM > heightMM
-          ? "landscape" : "portrait",
-        unit:"mm",
-        format:[widthMM,heightMM],
-        compress:true
-      });
-
-      const imageData = outputCanvas.toDataURL("image/png");
-
-      pdf.addImage(
-        imageData,
-        "PNG",
-        0,0,
-        widthMM,heightMM
-      );
-
-      blob = pdf.output("blob");
-
-    }
-
-    if(!blob) throw new Error("Ausgabedatei fehlt.");
-
-    const url = URL.createObjectURL(blob);
-
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = name;
-
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-
-    setTimeout(() => URL.revokeObjectURL(url),60000);
-
-    log("Download ausgelöst: " + name);
-
-    setStatus("Download ausgelöst: " + name);
-
-  } catch(err) {
-
-    log("SPEICHERFEHLER: " + err.message);
-    setStatus("Speicherfehler: " + err.message);
-
-  }
-
+ }catch(err){
+  log("SPEICHERFEHLER: "+err.message);
+  setStatus("Speicherfehler: "+err.message);
+ }
 };
 
-// --------------------------------------------------
-// ZOOM UND VERSCHIEBEN
-// --------------------------------------------------
+/* ZOOM UND VERSCHIEBEN */
 
-let zoom = 1;
-let panX = 0;
-let panY = 0;
+let zoom=1;
+let panX=0;
+let panY=0;
+let pointers=new Map();
+let startDistance=0;
+let startZoom=1;
+let startX=0;
+let startY=0;
 
-let pointers = new Map();
+function updateZoom(){
+ $("preview").style.transform=
+  "translate("+panX+"px,"+panY+"px) scale("+zoom+")";
 
-let startDistance = 0;
-let startZoom = 1;
-let startX = 0;
-let startY = 0;
-
-function updateZoom() {
-
-  $("preview").style.transform =
-    "translate(" + panX + "px," + panY +
-    "px) scale(" + zoom + ")";
-
-  $("zoomInfo").textContent =
-    Math.round(zoom*100) + " %";
-
+ $("zoomInfo").textContent=Math.round(zoom*100)+" %";
 }
 
-function resetZoom() {
-
-  zoom = 1;
-  panX = 0;
-  panY = 0;
-
-  updateZoom();
-
-  log("Zoom auf Bildschirmbreite zurückgesetzt.");
-
+function resetZoom(){
+ fitPreview();
 }
 
-$("resetZoom").onclick = resetZoom;
+$("resetZoom").onclick=resetZoom;
 
-const area = $("previewArea");
+const area=$("previewArea");
 
-area.addEventListener("pointerdown",e => {
+area.addEventListener("pointerdown",e=>{
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ area.setPointerCapture(e.pointerId);
 
-  pointers.set(e.pointerId,{
-    x:e.clientX,
-    y:e.clientY
-  });
+ if(pointers.size===1){
+  startX=e.clientX-panX;
+  startY=e.clientY-panY;
+ }
 
-  area.setPointerCapture(e.pointerId);
-
-  if(pointers.size === 1) {
-
-    startX = e.clientX-panX;
-    startY = e.clientY-panY;
-
-  }
-
-  if(pointers.size === 2) {
-
-    const pts = [...pointers.values()];
-
-    startDistance = Math.hypot(
-      pts[0].x-pts[1].x,
-      pts[0].y-pts[1].y
-    );
-
-    startZoom = zoom;
-
-  }
-
+ if(pointers.size===2){
+  const pts=[...pointers.values()];
+  startDistance=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+  startZoom=zoom;
+ }
 });
 
-area.addEventListener("pointermove",e => {
+area.addEventListener("pointermove",e=>{
+ if(!pointers.has(e.pointerId))return;
 
-  if(!pointers.has(e.pointerId)) return;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
 
-  pointers.set(e.pointerId,{
-    x:e.clientX,
-    y:e.clientY
-  });
+ if(pointers.size===1){
+  panX=e.clientX-startX;
+  panY=e.clientY-startY;
+ }
 
-  if(pointers.size === 1) {
+ if(pointers.size===2){
+  const pts=[...pointers.values()];
+  const distance=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
 
-    panX = e.clientX-startX;
-    panY = e.clientY-startY;
-
+  if(startDistance>0){
+   zoom=Math.max(.1,Math.min(8,startZoom*distance/startDistance));
   }
+ }
 
-  if(pointers.size === 2) {
-
-    const pts = [...pointers.values()];
-
-    const distance = Math.hypot(
-      pts[0].x-pts[1].x,
-      pts[0].y-pts[1].y
-    );
-
-    if(startDistance > 0) {
-
-      zoom = Math.max(.25,Math.min(8,
-        startZoom*distance/startDistance
-      ));
-
-    }
-
-  }
-
-  updateZoom();
-
+ updateZoom();
 });
 
-function endPointer(e) {
+function endPointer(e){
+ pointers.delete(e.pointerId);
 
-  pointers.delete(e.pointerId);
-
-  if(pointers.size === 1) {
-
-    const p = [...pointers.values()][0];
-
-    startX = p.x-panX;
-    startY = p.y-panY;
-
-  }
-
+ if(pointers.size===1){
+  const p=[...pointers.values()][0];
+  startX=p.x-panX;
+  startY=p.y-panY;
+ }
 }
 
 area.addEventListener("pointerup",endPointer);
 area.addEventListener("pointercancel",endPointer);
 
-area.addEventListener("wheel",e => {
-
-  e.preventDefault();
-
-  zoom = Math.max(.25,Math.min(8,
-    zoom*(e.deltaY < 0 ? 1.1 : .9)
-  ));
-
-  updateZoom();
-
+area.addEventListener("wheel",e=>{
+ e.preventDefault();
+ zoom=Math.max(.1,Math.min(8,zoom*(e.deltaY<0?1.1:.9)));
+ updateZoom();
 },{passive:false});
 
-window.addEventListener("resize",() => {
-
-  if($("preview").style.display !== "none") {
-    resetZoom();
-  }
-
+window.addEventListener("resize",()=>{
+ if(sourceCanvas&&zoom===1)fitPreview();
 });
 
-// --------------------------------------------------
-// ENDE
-// --------------------------------------------------
-
-log("Hauptprogramm vollständig gestartet.");
-log("Bereit für Dateiauswahl.");
-
+log("Poster Converter 0.6 gestartet.");
 setStatus("Bereit");
 
 })();
 </script>
-
 </body>
 </html>
