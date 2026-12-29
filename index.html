@@ -4,6 +4,30 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
+  
+  
+<link rel="manifest" href="./manifest.json">
+
+<link rel="apple-touch-icon"
+      href="./icons/apple-touch-icon.png">
+
+<meta name="apple-mobile-web-app-capable"
+      content="yes">
+
+<meta name="apple-mobile-web-app-status-bar-style"
+      content="default">
+
+<meta name="apple-mobile-web-app-title"
+      content="Poster Converter">
+
+<meta name="mobile-web-app-capable"
+      content="yes">
+
+<meta name="format-detection"
+      content="telephone=no">
+
+<link rel="stylesheet" href="./ios.css">
+
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Poster Converter 0.6</title>
 
@@ -924,75 +948,139 @@ function makeFilename(){
 
 /* SPEICHERN */
 
-$("save").onclick=()=>{
- if(!outputCanvas)return;
- $("filename").value=makeFilename();
- $("saveDialog").showModal();
+
+/* SPEICHERN – iOS / ANDROID / DESKTOP */
+
+$("save").onclick = () => {
+  if (!outputCanvas) return;
+
+  $("filename").value = makeFilename();
+  $("saveDialog").showModal();
 };
 
-$("cancelSave").onclick=()=>$("saveDialog").close();
+$("cancelSave").onclick = () => {
+  $("saveDialog").close();
+};
 
-$("confirmSave").onclick=async()=>{
- let name=$("filename").value.trim();
- if(!name){
-  alert("Bitte einen Dateinamen eingeben.");
-  return;
- }
+$("confirmSave").onclick = async () => {
+  let name = $("filename").value.trim();
 
- name=name.replace(/\.[^.]+$/,"")+"."+settings.format;
- $("saveDialog").close();
-
- try{
-  let blob;
-
-  if(settings.format==="png"){
-   blob=outputBlob;
-  }else{
-   log("PDF wird erzeugt.");
-
-   if(!window.jspdf?.jsPDF)throw new Error("jsPDF ist nicht verfügbar.");
-
-   const jsPDF=window.jspdf.jsPDF;
-   const w=outputCanvas.width;
-   const h=outputCanvas.height;
-   const dpi=settings.pdfDpi;
-
-   const widthMM=w/dpi*25.4;
-   const heightMM=h/dpi*25.4;
-
-   const pdf=new jsPDF({
-    orientation:widthMM>heightMM?"landscape":"portrait",
-    unit:"mm",
-    format:[widthMM,heightMM],
-    compress:true
-   });
-
-   const imageData=outputCanvas.toDataURL("image/png");
-   pdf.addImage(imageData,"PNG",0,0,widthMM,heightMM);
-   blob=pdf.output("blob");
+  if (!name) {
+    alert("Bitte einen Dateinamen eingeben.");
+    return;
   }
 
-  if(!blob)throw new Error("Ausgabedatei fehlt.");
+  name = name.replace(/\.[^.]+$/, "") +
+    "." + settings.format;
 
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-  a.href=url;
-  a.download=name;
+  $("saveDialog").close();
 
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
+  try {
+    let blob;
 
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
+    if (settings.format === "png") {
+      blob = outputBlob;
 
-  setStatus("Download ausgelöst: "+name);
-  log("Download ausgelöst: "+name);
+    } else {
+      log("PDF wird erzeugt.");
 
- }catch(err){
-  log("SPEICHERFEHLER: "+err.message);
-  setStatus("Speicherfehler: "+err.message);
- }
+      if (!window.jspdf?.jsPDF) {
+        throw new Error("jsPDF ist nicht verfügbar.");
+      }
+
+      const jsPDF = window.jspdf.jsPDF;
+
+      const w = outputCanvas.width;
+      const h = outputCanvas.height;
+      const dpi = settings.pdfDpi;
+
+      const widthMM = w / dpi * 25.4;
+      const heightMM = h / dpi * 25.4;
+
+      const pdf = new jsPDF({
+        orientation:
+          widthMM > heightMM ? "landscape" : "portrait",
+        unit: "mm",
+        format: [widthMM, heightMM],
+        compress: true
+      });
+
+      const imageData = outputCanvas.toDataURL("image/png");
+
+      pdf.addImage(
+        imageData,
+        "PNG",
+        0,
+        0,
+        widthMM,
+        heightMM
+      );
+
+      blob = pdf.output("blob");
+    }
+
+    if (!blob) {
+      throw new Error("Ausgabedatei fehlt.");
+    }
+
+    const file = new File(
+      [blob],
+      name,
+      {
+        type: settings.format === "png"
+          ? "image/png"
+          : "application/pdf"
+      }
+    );
+
+    // iOS Share Sheet
+    if (
+      navigator.share &&
+      navigator.canShare &&
+      navigator.canShare({ files: [file] })
+    ) {
+      await navigator.share({
+        files: [file],
+        title: "Poster Converter",
+        text: "Exportierte Datei"
+      });
+
+      setStatus("Dateifreigabe geöffnet: " + name);
+      log("iOS-Dateifreigabe geöffnet.");
+
+      return;
+    }
+
+    // Desktop / Browser Fallback
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(() => {
+      URL.revokeObjectURL(url);
+    }, 60000);
+
+    setStatus("Download ausgelöst: " + name);
+    log("Download ausgelöst: " + name);
+
+  } catch (err) {
+    if (err.name === "AbortError") {
+      log("Dateifreigabe vom Benutzer abgebrochen.");
+      setStatus("Speichern abgebrochen.");
+      return;
+    }
+
+    log("SPEICHERFEHLER: " + err.message);
+    setStatus("Speicherfehler: " + err.message);
+  }
 };
+
 
 /* ZOOM UND VERSCHIEBEN */
 
@@ -1086,5 +1174,33 @@ setStatus("Bereit");
 
 })();
 </script>
+
+ <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", async () => {
+    try {
+      const registration =
+        await navigator.serviceWorker.register(
+          "./service-worker.js"
+        );
+
+      console.log(
+        "PWA Service Worker registriert:",
+        registration.scope
+      );
+
+    } catch (error) {
+      console.error(
+        "Service Worker Fehler:",
+        error
+      );
+    }
+  });
+}
+</script>
+
+
+
+
 </body>
 </html>
