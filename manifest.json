@@ -1,8 +1,8 @@
  
 {
   "id": "./",
-  "name": "Poster Converter",
-  "short_name": "Poster Converter",
+  "name": "COPY👍PNG",
+  "short_name": "C😐PY",
   "description": "Bilder in Graustufen und Schwarz-Weiß umwandeln und als PNG oder PDF speichern.",
   "lang": "de",
   "start_url": "./",
@@ -13,13 +13,13 @@
   "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "./icons/icon-192.png",
+      "src": "./icons/192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-512.png",
+      "src": "./icons/512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
