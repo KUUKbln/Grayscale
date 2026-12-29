@@ -11,9 +11,9 @@ const APP_FILES = [
   "./lib/pdf.min.js",
   "./lib/pdf.worker.min.js",
   "./lib/jspdf.umd.min.js",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/apple-touch-icon.png"
+  "./icons/192.png",
+  "./icons/512.png",
+  "./icons/1024.png"
 ];
 
 self.addEventListener("install", event => {
