@@ -1,1 +1,114 @@
  
+:root {
+  color-scheme: light;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  width: 100%;
+  min-height: 100%;
+  min-height: 100dvh;
+
+  padding-top: var(--safe-top);
+
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+header {
+  flex-shrink: 0;
+  min-height: 48px;
+}
+
+#previewArea {
+  min-height: 0;
+  flex: 1;
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
+#preview {
+  max-width: none;
+  max-height: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+#toolbar {
+  flex-shrink: 0;
+  gap: 8px;
+  padding-left: 10px;
+  padding-right: 10px;
+  padding-bottom: max(12px, var(--safe-bottom));
+}
+
+button,
+.fileButton {
+  min-height: 44px;
+  touch-action: manipulation;
+  -webkit-appearance: none;
+}
+
+button:active,
+.fileButton:active {
+  opacity: 0.7;
+}
+
+details {
+  flex-shrink: 0;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+details summary {
+  min-height: 32px;
+}
+
+.setting input[type="range"] {
+  min-height: 32px;
+  accent-color: #333;
+}
+
+.setting input,
+.setting select {
+  font-size: 16px;
+}
+
+dialog {
+  max-height: 85dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+dialog::backdrop {
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+@media (display-mode: standalone) {
+  body {
+    min-height: 100dvh;
+  }
+}
+
+@media (orientation: landscape) {
+  #toolbar {
+    padding-top: 7px;
+    padding-bottom: max(7px, var(--safe-bottom));
+  }
+
+  details {
+    max-height: 30dvh;
+  }
+}
