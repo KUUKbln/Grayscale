@@ -2106,6 +2106,36 @@ openArchiveDB().then(()=>{
  log("ARCHIV NICHT VERFÜGBAR: "+e.message);
 });
 
+/* EXPORT-BUTTON NOTFALL-DIAGNOSE */
+
+$("save").addEventListener("click", function () {
+
+    console.log("TEST: EXPORT BUTTON ERREICHT");
+
+    $("status").textContent =
+        "TEST: Export-Button wurde gedrückt!";
+
+    $("debugPanel").open = true;
+
+    $("debugLog").textContent +=
+        "\n[" + new Date().toLocaleTimeString() +
+        "] TEST: EXPORT BUTTON ERREICHT";
+
+    if (!outputCanvas) {
+        $("debugLog").textContent +=
+            "\nFEHLER: outputCanvas fehlt";
+    }
+
+    if (!outputBlob) {
+        $("debugLog").textContent +=
+            "\nFEHLER: outputBlob fehlt";
+    }
+
+});
+
+log("Export-Button-Diagnose aktiviert.");
+
+
 })();
 </script>
 
