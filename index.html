@@ -4,33 +4,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#181818">
-
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" sizes="512x512" href="./icons/512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="copy">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="format-detection" content="telephone=no">
-
 <link rel="stylesheet" href="./ios.css">
-
 <title>copy</title>
 
 <script id="defaultSettings" type="application/json">
 {
-  "mode":"bw",
-  "bwMethod":"dither",
-  "brightness":0,
-  "contrast":0,
-  "threshold":160,
-  "maxWidth":5000,
-  "maxPixels":8000000,
-  "limitPixels":true,
-  "memoryProfile":"balanced",
-  "format":"png",
-  "pdfDpi":150
+ "mode":"bw",
+ "bwMethod":"dither",
+ "brightness":0,
+ "contrast":0,
+ "threshold":160,
+ "maxWidth":5000,
+ "maxPixels":8000000,
+ "limitPixels":true,
+ "memoryProfile":"balanced",
+ "format":"png",
+ "pdfDpi":150,
+ "exportScale":"1"
 }
 </script>
 
@@ -38,11 +35,9 @@
 *{box-sizing:border-box}
 
 :root{
- --panel:rgba(25,25,25,.91);
- --panel-border:rgba(255,255,255,.13);
- --text:#fff;
- --muted:#aaa;
- --accent:#dedede;
+ --black:#000;
+ --white:#fff;
+ --line:rgba(255,255,255,.75);
 }
 
 html,body{
@@ -50,19 +45,32 @@ html,body{
  width:100%;
  height:100%;
  overflow:hidden;
- background:#111;
- color:var(--text);
+ background:#000;
+ color:#fff;
  font-family:Arial,sans-serif;
  overscroll-behavior:none;
 }
 
-/* VOLLFLÄCHIGE VORSCHAU */
+/* SCHACHBRETT */
+
+.checker{
+ background-color:#fff;
+ background-image:
+  conic-gradient(
+   #000 25%,
+   #fff 0 50%,
+   #000 0 75%,
+   #fff 0
+  );
+ background-size:24px 24px;
+}
+
+/* HAUPTANSICHT */
 
 #previewArea{
  position:fixed;
  inset:0;
  overflow:hidden;
- background:#888;
  display:flex;
  justify-content:center;
  align-items:center;
@@ -84,10 +92,13 @@ html,body{
 }
 
 #placeholder{
- color:#222;
+ color:#000;
+ background:#fff;
+ padding:15px 20px;
+ border:3px solid #000;
  text-align:center;
- padding:25px;
- font-size:15px;
+ font-weight:bold;
+ font-size:14px;
 }
 
 /* OBERES OVERLAY */
@@ -100,7 +111,7 @@ html,body{
  z-index:10;
  padding:
   max(12px,env(safe-area-inset-top))
-  16px 12px;
+  12px 10px;
  pointer-events:none;
 }
 
@@ -108,27 +119,26 @@ html,body{
  display:flex;
  justify-content:space-between;
  align-items:center;
- background:var(--panel);
- border:1px solid var(--panel-border);
- border-radius:12px;
- padding:10px 14px;
- box-shadow:0 3px 15px #0003;
+ background:#000;
+ color:#fff;
+ border:2px solid #fff;
+ padding:11px 14px;
  pointer-events:auto;
 }
 
 #appTitle{
- font-size:19px;
- font-weight:bold;
- letter-spacing:.5px;
+ font-size:20px;
+ font-weight:900;
+ letter-spacing:1px;
 }
 
 #zoomInfo{
- color:#ddd;
  font-size:13px;
+ font-weight:bold;
  font-variant-numeric:tabular-nums;
 }
 
-/* UNTERE WERKZEUGPALETTE */
+/* UNTERE PALETTE */
 
 #palette{
  position:fixed;
@@ -137,51 +147,55 @@ html,body{
  left:0;
  right:0;
  padding:
- 10px 10px
-  max(12px,env(safe-area-inset-bottom));
+ 8px 8px
+  max(10px,env(safe-area-inset-bottom));
  pointer-events:none;
 }
 
 #paletteInner{
- background:var(--panel);
- border:1px solid var(--panel-border);
- border-radius:16px;
- padding:10px;
- box-shadow:0 5px 25px #0005;
- pointer-events:auto;
- max-height:72dvh;
+ background:#000;
+ color:#fff;
+ border:2px solid #fff;
+ padding:9px;
  display:flex;
  flex-direction:column;
- gap:9px;
+ gap:8px;
+ max-height:72dvh;
+ pointer-events:auto;
 }
 
 #toolbar{
  display:flex;
- align-items:center;
- gap:8px;
+ align-items:stretch;
+ gap:6px;
 }
 
 button,.fileButton{
- border:1px solid #777;
- background:#383838;
- color:white;
- border-radius:9px;
- padding:11px 12px;
+ border:2px solid #fff;
+ border-radius:0;
+ background:#000;
+ color:#fff;
+ padding:10px 11px;
  font-size:13px;
+ font-weight:bold;
  cursor:pointer;
- text-align:center;
  font-family:inherit;
+ text-align:center;
 }
 
 button:active,.fileButton:active{
- background:#555;
+ background:#fff;
+ color:#000;
 }
 
 button.primary{
- background:#eee;
- color:#111;
- border-color:#eee;
- font-weight:bold;
+ background:#fff;
+ color:#000;
+}
+
+button.primary:active{
+ background:#000;
+ color:#fff;
 }
 
 button:disabled{
@@ -194,8 +208,8 @@ button:disabled{
  min-width:0;
  display:flex;
  align-items:center;
- gap:9px;
- padding:7px;
+ gap:7px;
+ padding:5px;
  overflow:hidden;
 }
 
@@ -203,10 +217,9 @@ button:disabled{
  width:38px;
  height:38px;
  flex-shrink:0;
- border-radius:5px;
- background:#666;
  object-fit:cover;
  display:block;
+ background:#fff;
 }
 
 #fileLabel{
@@ -216,48 +229,32 @@ button:disabled{
  text-align:left;
 }
 
-input[type=file]{
- display:none;
-}
+input[type=file]{display:none}
 
-#convert{
- flex:1;
-}
+#convert,#save{flex:1;min-width:0}
 
-#save{
- flex:1;
-}
-
-/* ZOOM BUTTON */
-
-#resetZoom{
- flex-shrink:0;
- padding:11px;
-}
-
-/* STATUS */
+#resetZoom{flex-shrink:0}
 
 #status{
  font-size:11px;
- color:#bbb;
- padding:0 3px;
+ color:#fff;
+ padding:1px 3px;
  overflow-wrap:anywhere;
 }
 
 /* EINSTELLUNGEN */
 
-#settings{
- border-top:1px solid var(--panel-border);
+#settings,#debugPanel{
+ border-top:1px solid #fff;
  padding-top:7px;
  overflow-y:auto;
  overscroll-behavior:contain;
 }
 
-#settings summary,
-#debugPanel summary{
+#settings summary,#debugPanel summary{
  font-size:13px;
  font-weight:bold;
- padding:5px 3px;
+ padding:6px 3px;
  cursor:pointer;
  list-style:none;
 }
@@ -270,7 +267,6 @@ input[type=file]{
 #settings summary:after{
  content:"+";
  float:right;
- color:#aaa;
 }
 
 #settings[open] summary:after{
@@ -278,42 +274,40 @@ input[type=file]{
 }
 
 .setting{
- margin:12px 2px;
+ margin:13px 2px;
 }
 
 .setting label{
  display:block;
  font-size:12px;
- color:#ddd;
  margin-bottom:6px;
 }
 
 .setting input[type=range]{
  width:100%;
- accent-color:white;
+ accent-color:#fff;
 }
 
 .setting input[type=number],
 .setting select{
  width:100%;
  padding:10px;
- border:1px solid #666;
- border-radius:7px;
- background:#333;
- color:white;
+ border:2px solid #fff;
+ border-radius:0;
+ background:#000;
+ color:#fff;
  font-size:16px;
 }
 
 .setting input[type=checkbox]{
  width:19px;
  height:19px;
- accent-color:white;
+ accent-color:#fff;
  vertical-align:middle;
 }
 
 .value{
  float:right;
- color:#aaa;
  font-variant-numeric:tabular-nums;
 }
 
@@ -322,29 +316,22 @@ input[type=file]{
  gap:8px;
 }
 
-.row>*{
- flex:1;
-}
+.row>*{flex:1}
 
 /* DEBUG */
 
-#debugPanel{
- border-top:1px solid var(--panel-border);
- padding-top:5px;
-}
-
 #debugLog{
- background:#090909;
- color:#9ee6a5;
+ background:#000;
+ color:#fff;
+ border:1px solid #fff;
  font-family:monospace;
  font-size:10px;
  line-height:1.5;
  padding:9px;
- max-height:100px;
+ max-height:110px;
  overflow:auto;
  white-space:pre-wrap;
  overflow-wrap:anywhere;
- border-radius:5px;
 }
 
 #debugPanel button{
@@ -352,71 +339,141 @@ input[type=file]{
  padding:6px 10px;
 }
 
+/* ARCHIV */
+
+#archiveScreen{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:40;
+ overflow-y:auto;
+ background:#000;
+ color:#fff;
+ padding:
+  max(15px,env(safe-area-inset-top))
+  12px
+  max(20px,env(safe-area-inset-bottom));
+ overscroll-behavior:contain;
+}
+
+#archiveScreen.active{display:block}
+
+#archiveHeader{
+ position:sticky;
+ top:0;
+ z-index:2;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ background:#000;
+ border-bottom:2px solid #fff;
+ padding:10px 0;
+ margin-bottom:12px;
+}
+
+#archiveHeader h2{
+ font-size:19px;
+ margin:0;
+}
+
+#archiveList{
+ display:flex;
+ flex-direction:column;
+ gap:18px;
+}
+
+.archiveItem{
+ border:2px solid #fff;
+ background:#000;
+}
+
+.archiveImage{
+ display:block;
+ width:100%;
+ height:auto;
+ max-height:70vh;
+ object-fit:contain;
+ background:#fff;
+}
+
+.archiveMeta{
+ padding:10px;
+ font-size:12px;
+ line-height:1.5;
+ overflow-wrap:anywhere;
+}
+
+.archiveActions{
+ display:flex;
+ gap:7px;
+ padding:0 10px 10px;
+}
+
+.archiveActions button{
+ flex:1;
+}
+
+#archiveEmpty{
+ text-align:center;
+ padding:50px 15px;
+ border:2px dashed #fff;
+ font-size:14px;
+}
+
+#archiveInfo{
+ font-size:11px;
+ padding:8px 0;
+}
+
 /* DIALOGE */
 
 dialog{
  width:min(90%,400px);
- border:1px solid #777;
- border-radius:12px;
+ border:2px solid #fff;
+ border-radius:0;
  padding:18px;
- background:#292929;
- color:white;
+ background:#000;
+ color:#fff;
 }
 
-dialog::backdrop{
- background:#0009;
-}
+dialog::backdrop{background:#000c}
 
 dialog input{
  width:100%;
  padding:11px;
  font-size:16px;
- border:1px solid #777;
- border-radius:6px;
- background:#444;
- color:white;
+ border:2px solid #fff;
+ border-radius:0;
+ background:#000;
+ color:#fff;
  margin:8px 0;
 }
 
-dialog button{
- margin-top:8px;
-}
+dialog button{margin-top:8px}
 
-/* KLEINE BILDSCHIRME */
+[hidden]{display:none!important}
 
 @media(max-height:600px){
- #paletteInner{
-  max-height:58dvh;
- }
- #toolbar button,
- #toolbar .fileButton{
-  padding:8px;
- }
- #fileThumb{
-  width:30px;
-  height:30px;
- }
-}
-
-[hidden]{
- display:none!important;
+ #paletteInner{max-height:58dvh}
+ #toolbar button,#toolbar .fileButton{padding:7px}
+ #fileThumb{width:30px;height:30px}
 }
 </style>
 </head>
 
 <body>
 
-<!-- VORSCHAU -->
+<!-- HAUPTANSICHT -->
 
-<div id="previewArea">
+<div id="previewArea" class="checker">
  <div id="placeholder">
-  <p style="font-size:30px">copy</p>
-  <p>Bild laden, um zu beginnen</p>
+  <div style="font-size:30px">copy</div>
+  <p>Bild laden</p>
  </div>
  <img id="preview" alt="Verarbeitete Vorschau">
 </div>
 
-<!-- OBERES OVERLAY -->
+<!-- TITEL / ZOOM -->
 
 <div id="topOverlay">
  <div id="topBar">
@@ -435,21 +492,13 @@ dialog button{
    <label class="fileButton">
     <img id="fileThumb" alt="Originalminiatur">
     <span id="fileLabel">Bild laden</span>
-    <input id="fileInput" type="file"
-     accept="image/*,application/pdf">
+    <input id="fileInput" type="file" accept="image/*,application/pdf">
    </label>
 
-   <button id="convert" class="primary" disabled>
-    Umwandeln
-   </button>
-
-   <button id="save" disabled>
-    Export
-   </button>
-
-   <button id="resetZoom" title="Zoom zurücksetzen">
-    1:1
-   </button>
+   <button id="convert" class="primary" disabled>Umwandeln</button>
+   <button id="save" disabled>Export</button>
+   <button id="resetZoom">1:1</button>
+   <button id="openArchive" title="Archiv">A</button>
 
   </div>
 
@@ -475,7 +524,7 @@ dialog button{
     </select>
    </div>
 
-   <div class="setting" id="thresholdSetting">
+   <div class="setting">
     <label>
      Schwellwert
      <span class="value" id="thresholdValue"></span>
@@ -509,8 +558,7 @@ dialog button{
      <input type="checkbox" id="limitPixels">
      Pixelzahl begrenzen
     </label>
-    <input id="maxPixels" type="number"
-     min="100000" max="100000000">
+    <input id="maxPixels" type="number" min="100000" max="100000000">
    </div>
 
    <div class="setting">
@@ -519,6 +567,15 @@ dialog button{
      <option value="safe">Safe</option>
      <option value="balanced">Balanced</option>
      <option value="quality">Quality</option>
+    </select>
+   </div>
+
+   <div class="setting">
+    <label>Exportauflösung gegenüber Standard</label>
+    <select id="exportScale">
+     <option value="1">1 × – Standard</option>
+     <option value="1.5">1,5 ×</option>
+     <option value="2">2 ×</option>
     </select>
    </div>
 
@@ -540,10 +597,7 @@ dialog button{
     </select>
    </div>
 
-   <button id="resetSettings">
-    Standardeinstellungen
-   </button>
-
+   <button id="resetSettings">Standardeinstellungen</button>
   </details>
 
   <details id="debugPanel">
@@ -554,6 +608,18 @@ dialog button{
 
  </div>
 </div>
+
+<!-- ARCHIV SCREEN -->
+
+<section id="archiveScreen">
+ <div id="archiveHeader">
+  <h2>copy / Archiv</h2>
+  <button id="closeArchive">Zurück</button>
+ </div>
+
+ <div id="archiveInfo">Archiv wird geladen ...</div>
+ <div id="archiveList"></div>
+</section>
 
 <!-- PDF DIALOG -->
 
@@ -602,7 +668,7 @@ window.addEventListener("unhandledrejection",e=>{
 });
 
 document.getElementById("clearDebug").onclick=()=>{
- document.getElementById("debugLog").textContent="Debug-Protokoll gelöscht.";
+ document.getElementById("debugLog").textContent="Debug gelöscht.";
 };
 </script>
 
@@ -617,30 +683,37 @@ document.getElementById("clearDebug").onclick=()=>{
 const $=id=>document.getElementById(id);
 const log=window.debugLog;
 
+const defaults=JSON.parse($("defaultSettings").textContent);
+
+let settings={};
 let sourceFile=null;
 let sourceCanvas=null;
+let sourceImage=null;
+let sourceBitmap=null;
+let sourceImageURL=null;
+
 let outputCanvas=null;
 let outputBlob=null;
 let pdfDocument=null;
 
 let previewURL=null;
 let thumbnailURL=null;
-
-let settings={};
-let processing=false;
 let previewTimer=null;
 let previewGeneration=0;
 
-const defaults=JSON.parse($("defaultSettings").textContent);
+let processing=false;
 
-if(!window.pdfjsLib){
- log("FEHLER: PDF.js nicht verfügbar.");
-}else{
- pdfjsLib.GlobalWorkerOptions.workerSrc="./lib/pdf.worker.min.js";
- log("PDF.js verfügbar: "+pdfjsLib.version);
-}
+let zoom=1;
+let panX=0;
+let panY=0;
+let pointers=new Map();
+let startDistance=0;
+let startZoom=1;
+let startX=0;
+let startY=0;
 
-if(!window.jspdf)log("FEHLER: jsPDF nicht verfügbar.");
+const MAX_EXPORT_PIXELS=24000000;
+const MAX_EXPORT_SIDE=16384;
 
 /* EINSTELLUNGEN */
 
@@ -656,26 +729,49 @@ try{
 function applySettings(){
  [
   "mode","bwMethod","brightness","contrast","threshold",
-  "maxWidth","maxPixels","memoryProfile","format","pdfDpi"
- ].forEach(id=>$(id).value=settings[id]);
+  "maxWidth","maxPixels","memoryProfile","format",
+  "pdfDpi","exportScale"
+ ].forEach(id=>{
+  if($(id))$(id).value=settings[id];
+ });
 
  $("limitPixels").checked=settings.limitPixels;
-
  updateValues();
  updateVisibility();
 }
 
+function saveSettings(){
+ try{
+  localStorage.setItem("posterSettings",JSON.stringify(settings));
+ }catch(e){}
+}
+
+function updateValues(){
+ $("brightnessValue").textContent=settings.brightness;
+ $("contrastValue").textContent=settings.contrast;
+ $("thresholdValue").textContent=settings.threshold;
+}
+
+function updateVisibility(){
+ $("bwMethodSetting").hidden=settings.mode!=="bw";
+ $("threshold").parentElement.hidden=settings.mode!=="bw";
+ $("pdfSetting").hidden=settings.format!=="pdf";
+}
+
+function invalidateOutput(){
+ outputCanvas=null;
+ outputBlob=null;
+ $("save").disabled=true;
+}
+
 function readSettings(){
- ["mode","bwMethod","memoryProfile","format"].forEach(id=>{
-  settings[id]=$(id).value;
- });
+ ["mode","bwMethod","memoryProfile","format","exportScale"]
+ .forEach(id=>settings[id]=$(id).value);
 
  [
   "brightness","contrast","threshold",
   "maxWidth","maxPixels","pdfDpi"
- ].forEach(id=>{
-  settings[id]=Number($(id).value);
- });
+ ].forEach(id=>settings[id]=Number($(id).value));
 
  settings.limitPixels=$("limitPixels").checked;
 
@@ -687,51 +783,20 @@ function readSettings(){
   100000,Math.min(100000000,settings.maxPixels||8000000)
  );
 
- try{
-  localStorage.setItem("posterSettings",JSON.stringify(settings));
- }catch(e){}
-
  updateVisibility();
+ updateValues();
+ saveSettings();
  invalidateOutput();
  schedulePreview();
-}
-
-function updateValues(){
- $("brightnessValue").textContent=settings.brightness;
- $("contrastValue").textContent=settings.contrast;
- $("thresholdValue").textContent=settings.threshold;
-}
-
-function updateVisibility(){
- $("bwMethodSetting").hidden=settings.mode!=="bw";
-
- $("thresholdSetting").hidden=
-  settings.mode!=="bw"||
-  settings.bwMethod==="threshold"
-   ?false
-   :true;
-
- $("pdfSetting").hidden=settings.format!=="pdf";
-}
-
-function invalidateOutput(){
- outputCanvas=null;
- outputBlob=null;
- $("save").disabled=true;
 }
 
 document.querySelectorAll(
  "#settings input,#settings select"
 ).forEach(el=>{
- el.addEventListener("change",()=>{
-  readSettings();
-  updateValues();
- });
+ el.addEventListener("change",readSettings);
  el.addEventListener("input",()=>{
   updateValues();
-  if(el.type==="range"){
-   schedulePreview();
-  }
+  if(el.type==="range")schedulePreview();
  });
 });
 
@@ -751,11 +816,7 @@ $("memoryProfile").addEventListener("change",()=>{
 $("resetSettings").onclick=()=>{
  settings={...defaults};
  applySettings();
-
- try{
-  localStorage.setItem("posterSettings",JSON.stringify(settings));
- }catch(e){}
-
+ saveSettings();
  invalidateOutput();
  schedulePreview();
  log("Standardeinstellungen wiederhergestellt.");
@@ -774,24 +835,6 @@ function baseName(name){
  return name.replace(/\.[^.]+$/,"");
 }
 
-/* DIMENSIONEN */
-
-function calculateDimensions(width,height){
- let scale=Math.min(1,settings.maxWidth/width);
-
- if(settings.limitPixels){
-  scale=Math.min(
-   scale,
-   Math.sqrt(settings.maxPixels/(width*height))
-  );
- }
-
- return{
-  width:Math.max(1,Math.floor(width*scale)),
-  height:Math.max(1,Math.floor(height*scale))
- };
-}
-
 function checkCanvasSize(w,h){
  const pixels=w*h;
 
@@ -800,26 +843,266 @@ function checkCanvasSize(w,h){
  }
 
  if(w>32767||h>32767){
-  throw new Error("Eine Bildseite ist für den Browser zu groß.");
+  throw new Error("Canvas-Seite zu groß.");
  }
 
  return pixels;
 }
 
-/* ORIGINAL-MINIATUR */
+function calculateDimensions(width,height,maxWidth,maxPixels){
+ let scale=Math.min(maxWidth/width,Math.sqrt(maxPixels/(width*height)));
 
-function showThumbnail(file){
+ return{
+  width:Math.max(1,Math.floor(width*scale)),
+  height:Math.max(1,Math.floor(height*scale))
+ };
+}
+
+/* INDEXEDDB ARCHIV */
+
+const DB_NAME="copyArchive";
+const DB_VERSION=1;
+const STORE="images";
+
+let dbPromise=null;
+
+function openArchiveDB(){
+ if(dbPromise)return dbPromise;
+
+ dbPromise=new Promise((resolve,reject)=>{
+  const request=indexedDB.open(DB_NAME,DB_VERSION);
+
+  request.onupgradeneeded=()=>{
+   const db=request.result;
+
+   if(!db.objectStoreNames.contains(STORE)){
+    const store=db.createObjectStore(STORE,{
+     keyPath:"id",
+     autoIncrement:true
+    });
+
+    store.createIndex("created","created");
+   }
+  };
+
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
+ });
+
+ return dbPromise;
+}
+
+async function archiveAdd(blob,meta){
+ const db=await openArchiveDB();
+
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(STORE,"readwrite");
+
+  tx.objectStore(STORE).add({
+   blob,
+   filename:meta.filename,
+   method:meta.method,
+   mode:meta.mode,
+   width:meta.width,
+   height:meta.height,
+   format:meta.format,
+   created:Date.now()
+  });
+
+  tx.oncomplete=()=>resolve(true);
+  tx.onerror=()=>reject(tx.error);
+  tx.onabort=()=>reject(tx.error);
+ });
+}
+
+async function archiveGetAll(){
+ const db=await openArchiveDB();
+
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(STORE,"readonly");
+  const request=tx.objectStore(STORE).getAll();
+
+  request.onsuccess=()=>{
+   resolve(request.result.sort((a,b)=>b.created-a.created));
+  };
+
+  request.onerror=()=>reject(request.error);
+ });
+}
+
+async function archiveDelete(id){
+ const db=await openArchiveDB();
+
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(STORE,"readwrite");
+  tx.objectStore(STORE).delete(Number(id));
+
+  tx.oncomplete=()=>resolve(true);
+  tx.onerror=()=>reject(tx.error);
+ });
+}
+
+async function saveToArchive(){
+ if(!outputBlob||!outputCanvas)return;
+
+ const meta={
+  filename:makeFilename(),
+  method:settings.mode==="gray"
+   ?"Graustufen"
+   :settings.bwMethod,
+  mode:settings.mode,
+  width:outputCanvas.width,
+  height:outputCanvas.height,
+  format:settings.format
+ };
+
+ try{
+  await archiveAdd(outputBlob,meta);
+  log("Bild automatisch im Archiv gespeichert.");
+  $("archiveInfo").textContent="Archivierung erfolgreich.";
+ }catch(e){
+  log("ARCHIVFEHLER: "+e.message);
+  setStatus("Export erfolgreich, Archivspeicherung fehlgeschlagen.");
+ }
+}
+
+function downloadBlob(blob,name){
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+
+ a.href=url;
+ a.download=name;
+
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+
+function formatDate(timestamp){
+ return new Date(timestamp).toLocaleString("de-DE",{
+  year:"numeric",
+  month:"2-digit",
+  day:"2-digit",
+  hour:"2-digit",
+  minute:"2-digit"
+ });
+}
+
+async function renderArchive(){
+ const list=$("archiveList");
+ list.replaceChildren();
+
+ $("archiveInfo").textContent="Archiv wird geladen ...";
+
+ try{
+  const entries=await archiveGetAll();
+
+  $("archiveInfo").textContent=
+   entries.length+" gespeicherte Bilder";
+
+  if(!entries.length){
+   const empty=document.createElement("div");
+   empty.id="archiveEmpty";
+   empty.textContent="Noch keine Bilder im Archiv.";
+   list.appendChild(empty);
+   return;
+  }
+
+  for(const entry of entries){
+   const item=document.createElement("article");
+   item.className="archiveItem";
+
+   const img=document.createElement("img");
+   img.className="archiveImage";
+   img.alt=entry.filename;
+   img.src=URL.createObjectURL(entry.blob);
+
+   const meta=document.createElement("div");
+   meta.className="archiveMeta";
+
+   const date=document.createElement("div");
+   date.textContent=formatDate(entry.created);
+
+   const filename=document.createElement("div");
+   filename.textContent=entry.filename;
+
+   const details=document.createElement("div");
+   details.textContent=
+    entry.width+" × "+entry.height+
+    " px · "+entry.method;
+
+   meta.append(date,filename,details);
+
+   const actions=document.createElement("div");
+   actions.className="archiveActions";
+
+   const download=document.createElement("button");
+   download.textContent="Download";
+   download.onclick=()=>{
+    downloadBlob(entry.blob,entry.filename);
+   };
+
+   const remove=document.createElement("button");
+   remove.textContent="Löschen";
+   remove.onclick=async()=>{
+    if(!confirm("Bild aus dem Archiv löschen?"))return;
+
+    await archiveDelete(entry.id);
+    URL.revokeObjectURL(img.src);
+    renderArchive();
+   };
+
+   actions.append(download,remove);
+   item.append(img,meta,actions);
+   list.appendChild(item);
+  }
+
+ }catch(e){
+  $("archiveInfo").textContent="Archiv konnte nicht geladen werden.";
+  log("ARCHIVFEHLER: "+e.message);
+ }
+}
+
+$("openArchive").onclick=async()=>{
+ $("archiveScreen").classList.add("active");
+ await renderArchive();
+};
+
+$("closeArchive").onclick=()=>{
+ $("archiveScreen").classList.remove("active");
+};
+
+/* DATEI-MINIATUR */
+
+function clearOriginal(){
+ if(sourceBitmap){
+  sourceBitmap.close();
+  sourceBitmap=null;
+ }
+
+ sourceImage=null;
+
+ if(sourceImageURL){
+  URL.revokeObjectURL(sourceImageURL);
+  sourceImageURL=null;
+ }
+
  if(thumbnailURL){
   URL.revokeObjectURL(thumbnailURL);
   thumbnailURL=null;
  }
+}
+
+function showThumbnail(file){
+ if(thumbnailURL)URL.revokeObjectURL(thumbnailURL);
 
  if(file.type.startsWith("image/")){
   thumbnailURL=URL.createObjectURL(file);
   $("fileThumb").src=thumbnailURL;
  }else{
   $("fileThumb").removeAttribute("src");
-  $("fileThumb").style.background="#777";
  }
 
  $("fileLabel").textContent=file.name;
@@ -831,6 +1114,8 @@ $("fileInput").addEventListener("change",async e=>{
  const file=e.target.files[0];
  if(!file)return;
 
+ clearOriginal();
+
  sourceFile=file;
  sourceCanvas=null;
  pdfDocument=null;
@@ -838,12 +1123,7 @@ $("fileInput").addEventListener("change",async e=>{
  invalidateOutput();
 
  $("convert").disabled=true;
-
  showThumbnail(file);
-
- log("--------------------------------");
- log("Datei: "+file.name);
- log("Dateigröße: "+(file.size/1048576).toFixed(2)+" MB");
 
  setStatus("Datei wird geladen ...");
 
@@ -864,18 +1144,18 @@ $("fileInput").addEventListener("change",async e=>{
 
   $("convert").disabled=false;
 
+  await refreshPreview();
+
   setStatus(
    "Geladen: "+
    sourceCanvas.width+" × "+sourceCanvas.height+" Pixel"
   );
 
-  await refreshPreview();
-
  }catch(err){
-  log("DATEIFEHLER: "+err.message);
   sourceCanvas=null;
   $("convert").disabled=true;
   setStatus("Fehler: "+err.message);
+  log("DATEIFEHLER: "+err.message);
  }
 
  e.target.value="";
@@ -886,71 +1166,59 @@ $("fileInput").addEventListener("change",async e=>{
 async function loadImage(file){
  let bitmap=null;
  let image=null;
- let url=null;
 
- try{
-  if(window.createImageBitmap){
-   try{
-    bitmap=await createImageBitmap(file);
-   }catch(e){
-    log("Bitmap-Fallback: "+e.message);
-   }
+ if(window.createImageBitmap){
+  try{
+   bitmap=await createImageBitmap(file);
+  }catch(e){
+   log("Bitmap-Fallback: "+e.message);
   }
-
-  let width,height;
-
-  if(bitmap){
-   width=bitmap.width;
-   height=bitmap.height;
-  }else{
-   url=URL.createObjectURL(file);
-   image=new Image();
-
-   await new Promise((resolve,reject)=>{
-    image.onload=resolve;
-    image.onerror=()=>{
-     reject(new Error("Bildformat kann nicht gelesen werden."));
-    };
-    image.src=url;
-   });
-
-   width=image.naturalWidth;
-   height=image.naturalHeight;
-  }
-
-  log("Originalgröße: "+width+" × "+height);
-
-  const d=calculateDimensions(width,height);
-
-  checkCanvasSize(d.width,d.height);
-
-  sourceCanvas=document.createElement("canvas");
-  sourceCanvas.width=d.width;
-  sourceCanvas.height=d.height;
-
-  const ctx=sourceCanvas.getContext("2d");
-
-  if(!ctx)throw new Error("Canvas nicht verfügbar.");
-
-  ctx.fillStyle="#fff";
-  ctx.fillRect(0,0,d.width,d.height);
-
-  ctx.drawImage(bitmap||image,0,0,d.width,d.height);
-
-  log("Bild geladen: "+d.width+" × "+d.height);
-
- }finally{
-  if(bitmap)bitmap.close();
-  if(url)URL.revokeObjectURL(url);
  }
+
+ if(bitmap){
+  sourceBitmap=bitmap;
+ }else{
+  sourceImageURL=URL.createObjectURL(file);
+  image=new Image();
+
+  await new Promise((resolve,reject)=>{
+   image.onload=resolve;
+   image.onerror=()=>reject(new Error("Bildformat nicht lesbar."));
+   image.src=sourceImageURL;
+  });
+
+  sourceImage=image;
+ }
+
+ const width=bitmap?bitmap.width:image.naturalWidth;
+ const height=bitmap?bitmap.height:image.naturalHeight;
+
+ log("Original: "+width+" × "+height);
+
+ const d=calculateDimensions(
+  width,height,settings.maxWidth,settings.maxPixels
+ );
+
+ checkCanvasSize(d.width,d.height);
+
+ sourceCanvas=document.createElement("canvas");
+ sourceCanvas.width=d.width;
+ sourceCanvas.height=d.height;
+
+ const ctx=sourceCanvas.getContext("2d");
+
+ if(!ctx)throw new Error("Canvas nicht verfügbar.");
+
+ ctx.fillStyle="#fff";
+ ctx.fillRect(0,0,d.width,d.height);
+
+ ctx.drawImage(bitmap||image,0,0,d.width,d.height);
 }
 
 /* PDF LADEN */
 
 async function loadPDF(file){
- if(!window.pdfjsLib){
-  throw new Error("PDF.js nicht geladen.");
- }
+ if(!window.pdfjsLib)throw new Error("PDF.js nicht verfügbar.");
 
  const data=await file.arrayBuffer();
 
@@ -959,14 +1227,11 @@ async function loadPDF(file){
  }).promise;
 
  const count=pdfDocument.numPages;
-
- log("PDF geöffnet. Seiten: "+count);
-
  let pageNumber=1;
 
  if(count>1){
   $("pageDescription").textContent=
-   "Dieses PDF hat "+count+" Seiten. Es wird nur eine Seite verarbeitet.";
+   "PDF mit "+count+" Seiten. Eine Seite auswählen.";
 
   $("pageNumber").value=1;
   $("pageNumber").max=count;
@@ -985,7 +1250,7 @@ async function loadPDF(file){
     const n=Number($("pageNumber").value);
 
     if(!Number.isInteger(n)||n<1||n>count){
-     alert("Bitte eine gültige Seitennummer eingeben.");
+     alert("Ungültige Seitennummer.");
      return;
     }
 
@@ -995,14 +1260,13 @@ async function loadPDF(file){
 
    $("cancelPage").onclick=()=>finish(false);
    $("pageDialog").oncancel=()=>finish(false);
-
    $("pageDialog").showModal();
   });
 
   if(!selected){
    pdfDocument.destroy();
    pdfDocument=null;
-   throw new Error("PDF-Seitenauswahl abgebrochen.");
+   throw new Error("PDF-Auswahl abgebrochen.");
   }
  }
 
@@ -1010,13 +1274,15 @@ async function loadPDF(file){
 }
 
 async function renderPDFPage(number){
- log("PDF-Seite "+number+" wird gerendert.");
-
  const page=await pdfDocument.getPage(number);
 
  try{
   const base=page.getViewport({scale:1});
-  const d=calculateDimensions(base.width,base.height);
+
+  const d=calculateDimensions(
+   base.width,base.height,
+   settings.maxWidth,settings.maxPixels
+  );
 
   const scale=Math.min(
    settings.pdfDpi/72,
@@ -1026,8 +1292,8 @@ async function renderPDFPage(number){
 
   const viewport=page.getViewport({scale});
 
-  const w=Math.max(1,Math.floor(viewport.width));
-  const h=Math.max(1,Math.floor(viewport.height));
+  const w=Math.floor(viewport.width);
+  const h=Math.floor(viewport.height);
 
   checkCanvasSize(w,h);
 
@@ -1037,110 +1303,18 @@ async function renderPDFPage(number){
 
   const ctx=sourceCanvas.getContext("2d");
 
-  if(!ctx)throw new Error("PDF-Canvas nicht verfügbar.");
-
   await page.render({
    canvasContext:ctx,
-   viewport:viewport,
+   viewport,
    background:"#ffffff"
   }).promise;
-
-  log("PDF gerendert: "+w+" × "+h);
 
  }finally{
   page.cleanup();
  }
 }
 
-/* VORSCHAU */
-
-function displayPreview(canvas){
- return new Promise(resolve=>{
-  try{
-   canvas.toBlob(blob=>{
-    if(!blob){
-     resolve(false);
-     return;
-    }
-
-    const newURL=URL.createObjectURL(blob);
-
-    $("preview").onload=()=>{
-     if(previewURL){
-      URL.revokeObjectURL(previewURL);
-     }
-
-     previewURL=newURL;
-
-     fitPreview();
-     log("Verarbeitete Vorschau aktualisiert.");
-     resolve(true);
-    };
-
-    $("preview").onerror=()=>{
-     URL.revokeObjectURL(newURL);
-     resolve(false);
-    };
-
-    $("preview").src=newURL;
-    $("preview").style.display="block";
-    $("placeholder").style.display="none";
-
-   },"image/png");
-
-  }catch(e){
-   log("VORSCHAU-FEHLER: "+e.message);
-   resolve(false);
-  }
- });
-}
-
-async function refreshPreview(){
- if(!sourceCanvas)return;
-
- const generation=++previewGeneration;
-
- try{
-  const previewCanvas=convertImage(sourceCanvas);
-
-  if(generation!==previewGeneration)return;
-
-  await displayPreview(previewCanvas);
-
- }catch(e){
-  log("PREVIEW-FEHLER: "+e.message);
- }
-}
-
-function schedulePreview(){
- if(!sourceCanvas)return;
-
- clearTimeout(previewTimer);
-
- previewTimer=setTimeout(()=>{
-  refreshPreview();
- },180);
-}
-
-function fitPreview(){
- const img=$("preview");
- const area=$("previewArea");
-
- if(!img.naturalWidth||!img.naturalHeight)return;
-
- const scale=Math.min(
-  area.clientWidth/img.naturalWidth,
-  area.clientHeight/img.naturalHeight
- );
-
- zoom=scale;
- panX=0;
- panY=0;
-
- updateZoom();
-}
-
-/* BILDVERARBEITUNG */
+/* VERARBEITUNG */
 
 function convertImage(source){
  const w=source.width;
@@ -1149,7 +1323,6 @@ function convertImage(source){
  checkCanvasSize(w,h);
 
  const canvas=document.createElement("canvas");
-
  canvas.width=w;
  canvas.height=h;
 
@@ -1161,14 +1334,7 @@ function convertImage(source){
 
  ctx.drawImage(source,0,0);
 
- let image;
-
- try{
-  image=ctx.getImageData(0,0,w,h);
- }catch(e){
-  throw new Error("Nicht genügend Speicher für die Verarbeitung.");
- }
-
+ const image=ctx.getImageData(0,0,w,h);
  const p=image.data;
 
  const brightness=settings.brightness;
@@ -1176,26 +1342,21 @@ function convertImage(source){
 
  const factor=(259*(contrast+255))/(255*(259-contrast));
 
- function getGray(i){
+ function gray(i){
   const alpha=p[i+3]/255;
-
   const original=
-   .2126*p[i]+
-   .7152*p[i+1]+
-   .0722*p[i+2];
+   .2126*p[i]+.7152*p[i+1]+.0722*p[i+2];
 
-  const whiteComposite=original*alpha+255*(1-alpha);
+  const white=original*alpha+255*(1-alpha);
 
   return Math.max(0,Math.min(255,
-   factor*(whiteComposite+brightness-128)+128
+   factor*(white+brightness-128)+128
   ));
  }
 
  if(settings.mode==="gray"){
-  log("Graustufenverarbeitung.");
-
   for(let i=0;i<p.length;i+=4){
-   const v=getGray(i);
+   const v=gray(i);
    p[i]=v;
    p[i+1]=v;
    p[i+2]=v;
@@ -1203,11 +1364,8 @@ function convertImage(source){
   }
 
  }else if(settings.bwMethod==="threshold"){
-  log("Schwellwertverarbeitung.");
-
   for(let i=0;i<p.length;i+=4){
-   const v=getGray(i)>=settings.threshold?255:0;
-
+   const v=gray(i)>=settings.threshold?255:0;
    p[i]=v;
    p[i+1]=v;
    p[i+2]=v;
@@ -1215,8 +1373,6 @@ function convertImage(source){
   }
 
  }else if(settings.bwMethod==="atkinson"){
-  log("Atkinson Dithering.");
-
   const errors=new Float32Array(w*h);
 
   for(let y=0;y<h;y++){
@@ -1225,8 +1381,7 @@ function convertImage(source){
     const i=pos*4;
 
     const old=Math.max(
-     0,
-     Math.min(255,getGray(i)+errors[pos])
+     0,Math.min(255,gray(i)+errors[pos])
     );
 
     const value=old>=settings.threshold?255:0;
@@ -1237,9 +1392,6 @@ function convertImage(source){
     p[i+2]=value;
     p[i+3]=255;
 
-    // Atkinson: sechs Nachbarpixel,
-    // jeweils ein Achtel des Fehlers.
-
     if(x+1<w)errors[pos+1]+=error;
     if(x+2<w)errors[pos+2]+=error;
 
@@ -1249,15 +1401,11 @@ function convertImage(source){
      if(x+1<w)errors[pos+w+1]+=error;
     }
 
-    if(y+2<h){
-     errors[pos+2*w]+=error;
-    }
+    if(y+2<h)errors[pos+2*w]+=error;
    }
   }
 
  }else{
-  log("Floyd-Steinberg Dithering.");
-
   let current=new Float32Array(w+2);
   let next=new Float32Array(w+2);
 
@@ -1266,8 +1414,7 @@ function convertImage(source){
     const i=(y*w+x)*4;
 
     const old=Math.max(
-     0,
-     Math.min(255,getGray(i)+current[x+1])
+     0,Math.min(255,gray(i)+current[x+1])
     );
 
     const value=old>=settings.threshold?255:0;
@@ -1289,11 +1436,126 @@ function convertImage(source){
   }
  }
 
+ ctx.putImageData(image,0,0);
+
+ return canvas;
+}
+
+/* VORSCHAU */
+
+function displayPreview(canvas){
+ return new Promise(resolve=>{
+  canvas.toBlob(blob=>{
+   if(!blob){
+    resolve(false);
+    return;
+   }
+
+   const newURL=URL.createObjectURL(blob);
+
+   $("preview").onload=()=>{
+    if(previewURL)URL.revokeObjectURL(previewURL);
+
+    previewURL=newURL;
+    fitPreview();
+    resolve(true);
+   };
+
+   $("preview").onerror=()=>{
+    URL.revokeObjectURL(newURL);
+    resolve(false);
+   };
+
+   $("preview").src=newURL;
+   $("preview").style.display="block";
+   $("placeholder").style.display="none";
+
+  },"image/png");
+ });
+}
+
+async function refreshPreview(){
+ if(!sourceCanvas)return;
+
+ const generation=++previewGeneration;
+
  try{
-  ctx.putImageData(image,0,0);
+  const canvas=convertImage(sourceCanvas);
+
+  if(generation!==previewGeneration)return;
+
+  await displayPreview(canvas);
+
  }catch(e){
-  throw new Error("Nicht genügend Speicher zum Schreiben.");
+  log("PREVIEW-FEHLER: "+e.message);
  }
+}
+
+function schedulePreview(){
+ if(!sourceCanvas)return;
+
+ clearTimeout(previewTimer);
+
+ previewTimer=setTimeout(refreshPreview,180);
+}
+
+/* HOCHAUFLÖSENDER EXPORT */
+
+function createExportSource(){
+ const multiplier=Number(settings.exportScale)||1;
+
+ // PDF bleibt auf der gerenderten Seitengröße.
+ if(!sourceBitmap&&!sourceImage){
+  return sourceCanvas;
+ }
+
+ const original=sourceBitmap||sourceImage;
+
+ const originalWidth=original.width||original.naturalWidth;
+ const originalHeight=original.height||original.naturalHeight;
+
+ const targetWidth=settings.maxWidth*multiplier;
+ const targetPixels=settings.maxPixels*multiplier*multiplier;
+
+ let d=calculateDimensions(
+  originalWidth,
+  originalHeight,
+  targetWidth,
+  Math.min(targetPixels,MAX_EXPORT_PIXELS)
+ );
+
+ // Zusätzliche Sicherheitsgrenzen für mobile Canvas-Systeme.
+ const safetyScale=Math.min(
+  1,
+  MAX_EXPORT_SIDE/d.width,
+  MAX_EXPORT_SIDE/d.height,
+  Math.sqrt(MAX_EXPORT_PIXELS/(d.width*d.height))
+ );
+
+ d.width=Math.max(1,Math.floor(d.width*safetyScale));
+ d.height=Math.max(1,Math.floor(d.height*safetyScale));
+
+ checkCanvasSize(d.width,d.height);
+
+ const canvas=document.createElement("canvas");
+ canvas.width=d.width;
+ canvas.height=d.height;
+
+ const ctx=canvas.getContext("2d",{
+  willReadFrequently:true
+ });
+
+ if(!ctx)throw new Error("Export-Canvas nicht verfügbar.");
+
+ ctx.fillStyle="#fff";
+ ctx.fillRect(0,0,d.width,d.height);
+
+ ctx.drawImage(original,0,0,d.width,d.height);
+
+ log(
+  "Exportquelle: "+d.width+" × "+d.height+
+  " Pixel ("+multiplier+"x)"
+ );
 
  return canvas;
 }
@@ -1304,18 +1566,19 @@ $("convert").onclick=async()=>{
  if(!sourceCanvas||processing)return;
 
  processing=true;
-
  $("convert").disabled=true;
  $("save").disabled=true;
 
  try{
   readSettings();
 
-  setStatus("Umwandlung läuft ...");
+  setStatus("Verarbeitung läuft ...");
 
   await new Promise(resolve=>setTimeout(resolve,30));
 
-  outputCanvas=convertImage(sourceCanvas);
+  const exportSource=createExportSource();
+
+  outputCanvas=convertImage(exportSource);
 
   outputBlob=await new Promise(resolve=>{
    try{
@@ -1334,8 +1597,8 @@ $("convert").onclick=async()=>{
   $("save").disabled=false;
 
   setStatus(
-   "Fertig: "+
-   outputCanvas.width+" × "+outputCanvas.height+" Pixel"
+   "Fertig: "+outputCanvas.width+
+   " × "+outputCanvas.height+" Pixel"
   );
 
  }catch(err){
@@ -1351,17 +1614,13 @@ $("convert").onclick=async()=>{
 /* DATEINAME */
 
 function makeFilename(){
- let suffix;
-
- if(settings.mode==="gray"){
-  suffix="_graustufen";
- }else if(settings.bwMethod==="atkinson"){
-  suffix="_atkinson";
- }else if(settings.bwMethod==="dither"){
-  suffix="_schwarzweiss_dither";
- }else{
-  suffix="_schwarzweiss";
- }
+ const suffix=settings.mode==="gray"
+  ?"_graustufen"
+  :settings.bwMethod==="atkinson"
+   ?"_atkinson"
+   :settings.bwMethod==="dither"
+    ?"_floyd_steinberg"
+    :"_schwarzweiss";
 
  return baseName(sourceFile.name)+suffix+"."+settings.format;
 }
@@ -1369,7 +1628,7 @@ function makeFilename(){
 /* SPEICHERN */
 
 $("save").onclick=()=>{
- if(!outputCanvas)return;
+ if(!outputCanvas||!outputBlob)return;
 
  $("filename").value=makeFilename();
  $("saveDialog").showModal();
@@ -1383,7 +1642,7 @@ $("confirmSave").onclick=async()=>{
  let name=$("filename").value.trim();
 
  if(!name){
-  alert("Bitte einen Dateinamen eingeben.");
+  alert("Bitte Dateinamen eingeben.");
   return;
  }
 
@@ -1396,12 +1655,9 @@ $("confirmSave").onclick=async()=>{
 
   if(settings.format==="png"){
    blob=outputBlob;
-
   }else{
-   log("PDF wird erzeugt.");
-
    if(!window.jspdf?.jsPDF){
-    throw new Error("jsPDF ist nicht verfügbar.");
+    throw new Error("jsPDF nicht verfügbar.");
    }
 
    const jsPDF=window.jspdf.jsPDF;
@@ -1420,21 +1676,27 @@ $("confirmSave").onclick=async()=>{
     compress:true
    });
 
-   const imageData=outputCanvas.toDataURL("image/png");
-
    pdf.addImage(
-    imageData,
-    "PNG",
-    0,
-    0,
-    widthMM,
-    heightMM
+    outputCanvas.toDataURL("image/png"),
+    "PNG",0,0,widthMM,heightMM
    );
 
    blob=pdf.output("blob");
   }
 
   if(!blob)throw new Error("Ausgabedatei fehlt.");
+
+  // Zuerst lokal archivieren.
+  await archiveAdd(blob,{
+   filename:name,
+   method:settings.mode==="gray"?"Graustufen":settings.bwMethod,
+   mode:settings.mode,
+   width:outputCanvas.width,
+   height:outputCanvas.height,
+   format:settings.format
+  });
+
+  log("Export automatisch archiviert.");
 
   const file=new File(
    [blob],
@@ -1457,72 +1719,57 @@ $("confirmSave").onclick=async()=>{
     text:"Exportierte Datei"
    });
 
-   setStatus("Dateifreigabe geöffnet: "+name);
-   log("Dateifreigabe geöffnet.");
-
+   setStatus("Export und Archivierung abgeschlossen.");
    return;
   }
 
-  const url=URL.createObjectURL(blob);
-
-  const a=document.createElement("a");
-  a.href=url;
-  a.download=name;
-
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-
-  setTimeout(()=>{
-   URL.revokeObjectURL(url);
-  },60000);
-
-  setStatus("Download ausgelöst: "+name);
+  downloadBlob(blob,name);
+  setStatus("Export und Archivierung abgeschlossen.");
 
  }catch(err){
   if(err.name==="AbortError"){
-   setStatus("Speichern abgebrochen.");
+   setStatus("Freigabe abgebrochen. Bild bleibt im Archiv.");
    return;
   }
 
   log("SPEICHERFEHLER: "+err.message);
-  setStatus("Speicherfehler: "+err.message);
+  setStatus("Fehler: "+err.message);
  }
 };
 
-/* ZOOM UND VERSCHIEBEN */
-
-let zoom=1;
-let panX=0;
-let panY=0;
-
-let pointers=new Map();
-
-let startDistance=0;
-let startZoom=1;
-let startX=0;
-let startY=0;
+/* ZOOM */
 
 function updateZoom(){
  $("preview").style.transform=
   "translate("+panX+"px,"+panY+"px) scale("+zoom+")";
 
- $("zoomInfo").textContent=
-  Math.round(zoom*100)+" %";
+ $("zoomInfo").textContent=Math.round(zoom*100)+" %";
 }
 
-function resetZoom(){
- fitPreview();
+function fitPreview(){
+ const img=$("preview");
+ const area=$("previewArea");
+
+ if(!img.naturalWidth||!img.naturalHeight)return;
+
+ zoom=Math.min(
+  area.clientWidth/img.naturalWidth,
+  area.clientHeight/img.naturalHeight
+ );
+
+ panX=0;
+ panY=0;
+
+ updateZoom();
 }
 
-$("resetZoom").onclick=resetZoom;
+$("resetZoom").onclick=fitPreview;
 
 const area=$("previewArea");
 
 area.addEventListener("pointerdown",e=>{
  pointers.set(e.pointerId,{
-  x:e.clientX,
-  y:e.clientY
+  x:e.clientX,y:e.clientY
  });
 
  area.setPointerCapture(e.pointerId);
@@ -1548,8 +1795,7 @@ area.addEventListener("pointermove",e=>{
  if(!pointers.has(e.pointerId))return;
 
  pointers.set(e.pointerId,{
-  x:e.clientX,
-  y:e.clientY
+  x:e.clientX,y:e.clientY
  });
 
  if(pointers.size===1){
@@ -1567,8 +1813,7 @@ area.addEventListener("pointermove",e=>{
 
   if(startDistance>0){
    zoom=Math.max(
-    .1,
-    Math.min(8,startZoom*distance/startDistance)
+    .1,Math.min(8,startZoom*distance/startDistance)
    );
   }
  }
@@ -1581,7 +1826,6 @@ function endPointer(e){
 
  if(pointers.size===1){
   const p=[...pointers.values()][0];
-
   startX=p.x-panX;
   startY=p.y-panY;
  }
@@ -1594,18 +1838,14 @@ area.addEventListener("wheel",e=>{
  e.preventDefault();
 
  zoom=Math.max(
-  .1,
-  Math.min(8,zoom*(e.deltaY<0?1.1:.9))
+  .1,Math.min(8,zoom*(e.deltaY<0?1.1:.9))
  );
 
  updateZoom();
-
 },{passive:false});
 
 window.addEventListener("resize",()=>{
- if(sourceCanvas&&zoom===1){
-  fitPreview();
- }
+ if(sourceCanvas&&zoom===1)fitPreview();
 });
 
 /* START */
@@ -1613,25 +1853,23 @@ window.addEventListener("resize",()=>{
 log("copy gestartet.");
 setStatus("Bereit");
 
+openArchiveDB().then(()=>{
+ log("IndexedDB Archiv bereit.");
+}).catch(e=>{
+ log("ARCHIV NICHT VERFÜGBAR: "+e.message);
+});
+
 })();
 </script>
 
-<!-- PWA SERVICE WORKER -->
+<!-- SERVICE WORKER -->
 
 <script>
 if("serviceWorker" in navigator){
  window.addEventListener("load",async()=>{
   try{
-   const registration=
-    await navigator.serviceWorker.register(
-     "./service-worker.js"
-    );
-
-   console.log(
-    "PWA Service Worker registriert:",
-    registration.scope
-   );
-
+   await navigator.serviceWorker.register("./service-worker.js");
+   console.log("copy PWA registriert.");
   }catch(error){
    console.error("Service Worker Fehler:",error);
   }
