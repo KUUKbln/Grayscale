@@ -1627,115 +1627,362 @@ function makeFilename(){
 
 /* SPEICHERN */
 
-$("save").onclick=()=>{
- if(!outputCanvas||!outputBlob)return;
+/* SPEICHERN – DEBUG-EXPORT */
 
- $("filename").value=makeFilename();
- $("saveDialog").showModal();
+let exportRunning = false;
+
+function exportDebug(message, data = null) {
+    const time = new Date().toLocaleTimeString("de-DE");
+
+    let line = "[" + time + "] EXPORT: " + message;
+
+    if (data !== null) {
+        try {
+            line += "\n" + JSON.stringify(data, null, 2);
+        } catch (e) {}
+    }
+
+    console.log(line);
+
+    const box = $("debugLog");
+
+    if (box) {
+        box.textContent += "\n" + line;
+        box.scrollTop = box.scrollHeight;
+    }
+}
+
+function blobSize(blob) {
+    if (!blob) return "kein Blob";
+
+    return (
+        (blob.size / 1024 / 1024).toFixed(2) +
+        " MB"
+    );
+}
+
+$("save").onclick = () => {
+
+    exportDebug("EXPORT-BUTTON GEDRÜCKT");
+
+    exportDebug("Zustand", {
+        canvas: !!outputCanvas,
+        blob: !!outputBlob,
+        processing,
+        width: outputCanvas?.width,
+        height: outputCanvas?.height,
+        blobSize: blobSize(outputBlob),
+        format: settings.format,
+        exportScale: settings.exportScale,
+        deviceMemory: navigator.deviceMemory || "unbekannt",
+        userAgent: navigator.userAgent
+    });
+
+    if (!outputCanvas || !outputBlob) {
+        setStatus("Kein fertiges Exportbild vorhanden.");
+        exportDebug("ABBRUCH: Exportdaten fehlen");
+        return;
+    }
+
+    $("filename").value = makeFilename();
+
+    try {
+        $("saveDialog").showModal();
+        exportDebug("Speicherdialog geöffnet");
+    } catch (e) {
+        exportDebug("DIALOGFEHLER", e.message);
+        setStatus("Speicherdialog konnte nicht geöffnet werden.");
+    }
 };
 
-$("cancelSave").onclick=()=>{
- $("saveDialog").close();
+$("cancelSave").onclick = () => {
+    $("saveDialog").close();
+    exportDebug("Export abgebrochen");
 };
 
-$("confirmSave").onclick=async()=>{
- let name=$("filename").value.trim();
+$("confirmSave").onclick = async () => {
 
- if(!name){
-  alert("Bitte Dateinamen eingeben.");
-  return;
- }
+    if (exportRunning) return;
 
- name=name.replace(/\.[^.]+$/,"")+"."+settings.format;
+    exportRunning = true;
 
- $("saveDialog").close();
+    const button = $("confirmSave");
 
- try{
-  let blob;
+    button.disabled = true;
 
-  if(settings.format==="png"){
-   blob=outputBlob;
-  }else{
-   if(!window.jspdf?.jsPDF){
-    throw new Error("jsPDF nicht verfügbar.");
-   }
+    const started = performance.now();
 
-   const jsPDF=window.jspdf.jsPDF;
+    let name = $("filename").value.trim();
 
-   const w=outputCanvas.width;
-   const h=outputCanvas.height;
-   const dpi=settings.pdfDpi;
+    try {
 
-   const widthMM=w/dpi*25.4;
-   const heightMM=h/dpi*25.4;
+        if (!name) {
+            throw new Error("Dateiname fehlt.");
+        }
 
-   const pdf=new jsPDF({
-    orientation:widthMM>heightMM?"landscape":"portrait",
-    unit:"mm",
-    format:[widthMM,heightMM],
-    compress:true
-   });
+        name = name.replace(/\.[^.]+$/, "") +
+            "." + settings.format;
 
-   pdf.addImage(
-    outputCanvas.toDataURL("image/png"),
-    "PNG",0,0,widthMM,heightMM
-   );
+        exportDebug("EXPORT START");
 
-   blob=pdf.output("blob");
-  }
+        setStatus("Export wird vorbereitet ...");
 
-  if(!blob)throw new Error("Ausgabedatei fehlt.");
+        exportDebug("Exportparameter", {
+            filename: name,
+            format: settings.format,
+            width: outputCanvas.width,
+            height: outputCanvas.height,
+            pixels: outputCanvas.width * outputCanvas.height,
+            blobSize: blobSize(outputBlob),
+            pdfDpi: settings.pdfDpi,
+            exportScale: settings.exportScale
+        });
 
-  // Zuerst lokal archivieren.
-  await archiveAdd(blob,{
-   filename:name,
-   method:settings.mode==="gray"?"Graustufen":settings.bwMethod,
-   mode:settings.mode,
-   width:outputCanvas.width,
-   height:outputCanvas.height,
-   format:settings.format
-  });
+        $("saveDialog").close();
 
-  log("Export automatisch archiviert.");
+        // Browser Zeit zum Aktualisieren der Anzeige geben.
+        await new Promise(resolve =>
+            setTimeout(resolve, 100)
+        );
 
-  const file=new File(
-   [blob],
-   name,
-   {
-    type:settings.format==="png"
-     ?"image/png"
-     :"application/pdf"
-   }
-  );
+        let blob;
 
-  if(
-   navigator.share&&
-   navigator.canShare&&
-   navigator.canShare({files:[file]})
-  ){
-   await navigator.share({
-    files:[file],
-    title:"copy",
-    text:"Exportierte Datei"
-   });
+        if (settings.format === "png") {
 
-   setStatus("Export und Archivierung abgeschlossen.");
-   return;
-  }
+            exportDebug("PNG: vorhandenen Blob verwenden");
 
-  downloadBlob(blob,name);
-  setStatus("Export und Archivierung abgeschlossen.");
+            blob = outputBlob;
 
- }catch(err){
-  if(err.name==="AbortError"){
-   setStatus("Freigabe abgebrochen. Bild bleibt im Archiv.");
-   return;
-  }
+        } else {
 
-  log("SPEICHERFEHLER: "+err.message);
-  setStatus("Fehler: "+err.message);
- }
+            exportDebug("PDF: Erstellung gestartet");
+
+            setStatus("PDF wird erstellt ...");
+
+            if (!window.jspdf?.jsPDF) {
+                throw new Error("jsPDF nicht verfügbar.");
+            }
+
+            const jsPDF = window.jspdf.jsPDF;
+
+            const w = outputCanvas.width;
+            const h = outputCanvas.height;
+            const dpi = settings.pdfDpi;
+
+            const widthMM = w / dpi * 25.4;
+            const heightMM = h / dpi * 25.4;
+
+            exportDebug("PDF-Abmessungen", {
+                widthMM,
+                heightMM,
+                dpi
+            });
+
+            // PDF-Bilddaten erzeugen.
+            const imageBlob = await new Promise(
+                (resolve, reject) => {
+
+                    outputCanvas.toBlob(result => {
+                        if (result) resolve(result);
+                        else reject(
+                            new Error("Canvas-PNG fehlgeschlagen")
+                        );
+                    }, "image/png");
+
+                }
+            );
+
+            exportDebug(
+                "PDF-Bilddaten erzeugt: " +
+                blobSize(imageBlob)
+            );
+
+            const imageURL = URL.createObjectURL(imageBlob);
+
+            try {
+
+                const pdf = new jsPDF({
+                    orientation:
+                        widthMM > heightMM
+                            ? "landscape"
+                            : "portrait",
+                    unit: "mm",
+                    format: [widthMM, heightMM],
+                    compress: true
+                });
+
+                pdf.addImage(
+                    imageURL,
+                    "PNG",
+                    0,
+                    0,
+                    widthMM,
+                    heightMM
+                );
+
+                blob = pdf.output("blob");
+
+            } finally {
+                URL.revokeObjectURL(imageURL);
+            }
+
+            exportDebug(
+                "PDF-Blob erstellt: " + blobSize(blob)
+            );
+        }
+
+        if (!blob) {
+            throw new Error("Ausgabedatei fehlt.");
+        }
+
+        exportDebug("Datei fertig", {
+            size: blob.size,
+            type: blob.type
+        });
+
+        setStatus("Download wird vorbereitet ...");
+
+        await new Promise(resolve =>
+            setTimeout(resolve, 50)
+        );
+
+        // DOWNLOAD ZUERST
+        // Nicht mehr von IndexedDB abhängig machen.
+
+        const file = new File(
+            [blob],
+            name,
+            {
+                type: settings.format === "png"
+                    ? "image/png"
+                    : "application/pdf"
+            }
+        );
+
+        exportDebug("Dateiobjekt erstellt");
+
+        let shared = false;
+
+        if (
+            navigator.share &&
+            navigator.canShare &&
+            navigator.canShare({ files: [file] })
+        ) {
+
+            exportDebug("Native Freigabe verfügbar");
+
+            try {
+
+                await navigator.share({
+                    files: [file],
+                    title: "copy",
+                    text: "Exportierte Datei"
+                });
+
+                shared = true;
+
+                exportDebug("Native Freigabe abgeschlossen");
+
+            } catch (e) {
+
+                if (e.name === "AbortError") {
+                    exportDebug(
+                        "Freigabe vom Benutzer abgebrochen"
+                    );
+
+                    setStatus(
+                        "Freigabe abgebrochen. Datei bleibt verfügbar."
+                    );
+
+                    return;
+                }
+
+                exportDebug(
+                    "Freigabe fehlgeschlagen: " + e.message
+                );
+            }
+        }
+
+        if (!shared) {
+
+            exportDebug("Browser-Download gestartet");
+
+            downloadBlob(blob, name);
+
+            exportDebug("Download-Aufruf ausgeführt");
+        }
+
+        setStatus("Datei ausgegeben. Archivierung läuft ...");
+
+        // ARCHIVIERUNG NACH DEM DOWNLOAD
+        // Fehler hier dürfen den Export nicht verhindern.
+
+        try {
+
+            exportDebug("Archivierung gestartet");
+
+            await archiveAdd(blob, {
+                filename: name,
+                method: settings.mode === "gray"
+                    ? "Graustufen"
+                    : settings.bwMethod,
+                mode: settings.mode,
+                width: outputCanvas.width,
+                height: outputCanvas.height,
+                format: settings.format
+            });
+
+            exportDebug("Archivierung abgeschlossen");
+
+        } catch (archiveError) {
+
+            exportDebug(
+                "ARCHIVFEHLER: " + archiveError.message
+            );
+
+            setStatus(
+                "Datei ausgegeben. Archivierung fehlgeschlagen."
+            );
+
+            return;
+        }
+
+        const duration = (
+            performance.now() - started
+        ) / 1000;
+
+        exportDebug("EXPORT FERTIG", {
+            durationSeconds: duration.toFixed(2),
+            filename: name,
+            size: blobSize(blob)
+        });
+
+        setStatus(
+            "Export erfolgreich (" +
+            duration.toFixed(1) + " Sekunden)."
+        );
+
+    } catch (err) {
+
+        exportDebug("EXPORT-FEHLER", {
+            name: err.name,
+            message: err.message,
+            stack: err.stack
+        });
+
+        setStatus("Exportfehler: " + err.message);
+
+    } finally {
+
+        exportRunning = false;
+        button.disabled = false;
+
+        exportDebug("EXPORT-VORGANG BEENDET");
+    }
 };
+
+
+
 
 /* ZOOM */
 
