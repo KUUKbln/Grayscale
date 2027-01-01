@@ -1339,8 +1339,35 @@ async function renderArchive(){
 
   const entries=await archiveGetAll();
 
-  $("archiveInfo").textContent=
-   entries.length+" gespeicherte Bilder";
+const count = entries.length;
+
+if(count > 0){
+
+ const oldest = new Date(
+  Math.min(...entries.map(e=>e.created))
+ );
+
+ const newest = new Date(
+  Math.max(...entries.map(e=>e.created))
+ );
+
+ const fmt = date => date.toLocaleDateString("de-DE",{
+  day:"2-digit",
+  month:"2-digit",
+  year:"numeric"
+ });
+
+ const period = fmt(oldest) === fmt(newest)
+  ? fmt(oldest)
+  : fmt(oldest)+" – "+fmt(newest);
+
+ $("archiveInfo").textContent =
+  period+" · "+count+" gespeicherte Bilder";
+
+}else{
+ $("archiveInfo").textContent="0 gespeicherte Bilder";
+}
+
 
   if(!entries.length){
 
