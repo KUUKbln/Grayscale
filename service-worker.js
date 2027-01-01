@@ -1,7 +1,12 @@
 
 "use strict";
 
-const CACHE_NAME = "poster-converter-v06";
+/*
+  COPY PWA – SERVICE WORKER
+  GitHub Pages / iOS
+*/
+
+const CACHE_NAME = "copy-v07";
 
 const APP_FILES = [
   "./",
@@ -16,27 +21,61 @@ const APP_FILES = [
   "./icons/1024.png"
 ];
 
+
+/* INSTALL */
+
 self.addEventListener("install", event => {
+
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => cache.addAll(APP_FILES))
       .then(() => self.skipWaiting())
   );
+
 });
+
+
+/* ACTIVATE */
 
 self.addEventListener("activate", event => {
+
   event.waitUntil(
+
     caches.keys().then(keys =>
+
       Promise.all(
+
         keys
-          .filter(key => key !== CACHE_NAME)
+          .filter(key =>
+            key.startsWith("copy-") &&
+            key !== CACHE_NAME
+          )
           .map(key => caches.delete(key))
+
       )
+
     ).then(() => self.clients.claim())
+
   );
+
 });
 
+
+/* UPDATE-NACHRICHT */
+
+self.addEventListener("message", event => {
+
+  if (event.data?.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+
+});
+
+
+/* FETCH */
+
 self.addEventListener("fetch", event => {
+
   const request = event.request;
 
   if (request.method !== "GET") return;
@@ -46,30 +85,51 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
+
     caches.match(request).then(cached => {
+
       if (cached) return cached;
 
       return fetch(request).then(response => {
-        if (response.ok && response.type === "basic") {
+
+        if (
+          response.ok &&
+          response.type === "basic"
+        ) {
+
           const copy = response.clone();
 
-          caches.open(CACHE_NAME)
-            .then(cache => cache.put(request, copy));
+          caches.open(CACHE_NAME).then(cache => {
+            cache.put(request, copy);
+          });
+
         }
 
         return response;
+
       });
+
     }).catch(() => {
+
       if (request.mode === "navigate") {
+
         return caches.match("./index.html");
+
       }
 
-      return new Response("Offline – Datei nicht verfügbar.", {
-        status: 503,
-        headers: {
-          "Content-Type": "text/plain; charset=utf-8"
+      return new Response(
+        "Offline – Datei nicht verfügbar.",
+        {
+          status: 503,
+          headers: {
+            "Content-Type":
+              "text/plain; charset=utf-8"
+          }
         }
-      });
+      );
+
     })
+
   );
+
 });
