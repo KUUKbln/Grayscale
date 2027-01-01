@@ -120,9 +120,30 @@ input[type=file]{display:none}
  overflow-wrap:anywhere;min-height:15px
 }
 #settings,#debugPanel{
- border-top:1px solid #fff;padding-top:7px;
- overflow-y:auto;overscroll-behavior:contain
+ border-top:1px solid #fff;
+ padding-top:7px;
+
+ overflow-x:auto;
+ overflow-y:auto;
+
+ overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;
+
+ min-width:0;
+ max-width:100%;
 }
+
+/* Inhalt innerhalb der Einstellungsbox */
+#settings > .setting,
+#settings > button{
+ min-width:0;
+}
+
+/* Lange Inhalte dürfen horizontal gescrollt werden */
+#settings{
+ touch-action:pan-x pan-y;
+}
+
 #settings summary,#debugPanel summary{
  font-size:13px;font-weight:bold;padding:6px 3px;
  cursor:pointer;list-style:none
