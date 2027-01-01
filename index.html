@@ -1290,13 +1290,58 @@ openArchiveDB().then(()=>{
 
 <script>
 if("serviceWorker" in navigator){
- window.addEventListener("load",async()=>{
-  try{
-   await navigator.serviceWorker.register("./service-worker.js");
-   console.log("copy PWA registriert.");
-  }catch(error){
-   console.error("Service Worker Fehler:",error);
+
+ let hadController=!!navigator.serviceWorker.controller;
+ let reloading=false;
+
+ navigator.serviceWorker.addEventListener(
+  "controllerchange",()=>{
+   if(hadController&&!reloading){
+    reloading=true;
+    location.reload();
+   }
+   hadController=true;
   }
+ );
+
+ window.addEventListener("load",async()=>{
+
+  try{
+   const registration=
+    await navigator.serviceWorker.register(
+     "./service-worker.js",
+     {updateViaCache:"none"}
+    );
+
+   console.log("copy Service Worker registriert.");
+
+   // Vorhandene Updates aktivieren
+   if(registration.waiting){
+    registration.waiting.postMessage({
+     type:"SKIP_WAITING"
+    });
+   }
+
+   // Nach Updates suchen
+   await registration.update();
+
+   // Auch beim Zurückkehren zur PWA prüfen
+   document.addEventListener(
+    "visibilitychange",()=>{
+     if(document.visibilityState==="visible"){
+      registration.update().catch(console.error);
+     }
+    }
+   );
+
+   window.addEventListener("pageshow",()=>{
+    registration.update().catch(console.error);
+   });
+
+  }catch(error){
+   console.error("Updatefehler:",error);
+  }
+
  });
 }
 </script>
