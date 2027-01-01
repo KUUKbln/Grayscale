@@ -1,8 +1,8 @@
  
 {
   "id": "./",
-  "name": "PNG Copy",
-  "short_name": "PNG ©️😐🅿️✌️",
+  "name": "Copy",
+  "short_name": "Copy",
   "description": "Bilder in Graustufen und Schwarz-Weiß umwandeln und als PNG oder PDF speichern.",
   "lang": "de",
   "start_url": "./",
@@ -13,13 +13,13 @@
   "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "./icons/192.png",
+      "src": "./icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/512.png",
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
