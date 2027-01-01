@@ -22,6 +22,7 @@
  "contrast":0,
  "threshold":160,
  "maxWidth":5000,
+ "maxHeight":5000,
  "maxPixels":8000000,
  "limitPixels":true,
  "memoryProfile":"balanced",
@@ -33,426 +34,168 @@
 
 <style>
 *{box-sizing:border-box}
-
-:root{
- --black:#000;
- --white:#fff;
- --line:rgba(255,255,255,.75);
-}
-
+:root{--black:#000;--white:#fff}
 html,body{
- margin:0;
- width:100%;
- height:100%;
- overflow:hidden;
- background:#000;
- color:#fff;
- font-family:Arial,sans-serif;
- overscroll-behavior:none;
+ margin:0;width:100%;height:100%;overflow:hidden;
+ background:#000;color:#fff;font-family:Arial,sans-serif;
+ overscroll-behavior:none
 }
-
-/* SCHACHBRETT */
-
 .checker{
  background-color:#fff;
- background-image:
-  conic-gradient(
-   #000 25%,
-   #fff 0 50%,
-   #000 0 75%,
-   #fff 0
-  );
- background-size:24px 24px;
+ background-image:conic-gradient(#000 25%,#fff 0 50%,#000 0 75%,#fff 0);
+ background-size:24px 24px
 }
-
-/* HAUPTANSICHT */
-
 #previewArea{
- position:fixed;
- inset:0;
- overflow:hidden;
- display:flex;
- justify-content:center;
- align-items:center;
- touch-action:none;
+ position:fixed;inset:0;overflow:hidden;
+ display:flex;justify-content:center;align-items:center;
+ touch-action:none
 }
-
 #preview{
- display:none;
- position:absolute;
- max-width:none;
- max-height:none;
- width:auto;
- height:auto;
- object-fit:contain;
- pointer-events:none;
- transform-origin:center center;
- user-select:none;
- -webkit-user-drag:none;
+ display:none;position:absolute;max-width:none;max-height:none;
+ width:auto;height:auto;object-fit:contain;pointer-events:none;
+ transform-origin:center center;user-select:none;
+ -webkit-user-drag:none
 }
-
 #placeholder{
- color:#000;
- background:#fff;
- padding:15px 20px;
- border:3px solid #000;
- text-align:center;
- font-weight:bold;
- font-size:14px;
+ color:#000;background:#fff;padding:15px 20px;
+ border:3px solid #000;text-align:center;
+ font-weight:bold;font-size:14px
 }
-
-/* OBERES OVERLAY */
-
 #topOverlay{
- position:fixed;
- top:0;
- left:0;
- right:0;
- z-index:10;
- padding:
-  max(12px,env(safe-area-inset-top))
-  12px 10px;
- pointer-events:none;
+ position:fixed;top:0;left:0;right:0;z-index:10;
+ padding:max(12px,env(safe-area-inset-top)) 12px 10px;
+ pointer-events:none
 }
-
 #topBar{
- display:flex;
- justify-content:space-between;
- align-items:center;
- background:#000;
- color:#fff;
- border:2px solid #fff;
- padding:11px 14px;
- pointer-events:auto;
+ display:flex;justify-content:space-between;align-items:center;
+ background:#000;color:#fff;border:2px solid #fff;
+ padding:11px 14px;pointer-events:auto
 }
-
 #appTitle{
- font-size:20px;
- font-weight:900;
- letter-spacing:1px;
+ font-size:20px;font-weight:900;letter-spacing:1px;
+ cursor:pointer;user-select:none
 }
-
 #zoomInfo{
- font-size:13px;
- font-weight:bold;
+ font-size:13px;font-weight:bold;
  font-variant-numeric:tabular-nums;
+ cursor:pointer;padding:5px 0 5px 12px
 }
-
-/* UNTERE PALETTE */
-
 #palette{
- position:fixed;
- z-index:20;
- bottom:0;
- left:0;
- right:0;
- padding:
- 8px 8px
-  max(10px,env(safe-area-inset-bottom));
- pointer-events:none;
+ position:fixed;z-index:20;bottom:0;left:0;right:0;
+ padding:8px 8px max(10px,env(safe-area-inset-bottom));
+ pointer-events:none
 }
-
 #paletteInner{
- background:#000;
- color:#fff;
- border:2px solid #fff;
- padding:9px;
- display:flex;
- flex-direction:column;
- gap:8px;
- max-height:72dvh;
- pointer-events:auto;
+ background:#000;color:#fff;border:2px solid #fff;
+ padding:9px;display:flex;flex-direction:column;gap:8px;
+ max-height:72dvh;pointer-events:auto
 }
-
-#toolbar{
- display:flex;
- align-items:stretch;
- gap:6px;
-}
-
+#toolbar{display:flex;align-items:stretch;gap:6px}
 button,.fileButton{
- border:2px solid #fff;
- border-radius:0;
- background:#000;
- color:#fff;
- padding:10px 11px;
- font-size:13px;
- font-weight:bold;
- cursor:pointer;
- font-family:inherit;
- text-align:center;
+ border:2px solid #fff;border-radius:0;background:#000;
+ color:#fff;padding:10px 11px;font-size:13px;
+ font-weight:bold;cursor:pointer;font-family:inherit;
+ text-align:center
 }
-
-button:active,.fileButton:active{
- background:#fff;
- color:#000;
-}
-
-button.primary{
- background:#fff;
- color:#000;
-}
-
-button.primary:active{
- background:#000;
- color:#fff;
-}
-
-button:disabled{
- opacity:.35;
- cursor:default;
-}
-
+button:active,.fileButton:active{background:#fff;color:#000}
+button.primary{background:#fff;color:#000}
+button.primary:active{background:#000;color:#fff}
+button:disabled{opacity:.35;cursor:default}
 .fileButton{
- flex:1;
- min-width:0;
- display:flex;
- align-items:center;
- gap:7px;
- padding:5px;
- overflow:hidden;
+ flex:1;min-width:0;display:flex;align-items:center;
+ gap:7px;padding:5px;overflow:hidden
 }
-
 #fileThumb{
- width:38px;
- height:38px;
- flex-shrink:0;
- object-fit:cover;
- display:block;
- background:#fff;
+ width:38px;height:38px;flex-shrink:0;
+ object-fit:cover;display:block;background:#fff
 }
-
 #fileLabel{
- overflow:hidden;
- white-space:nowrap;
- text-overflow:ellipsis;
- text-align:left;
+ overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+ text-align:left
 }
-
 input[type=file]{display:none}
-
 #convert,#save{flex:1;min-width:0}
-
-#resetZoom{flex-shrink:0}
-
 #status{
- font-size:11px;
- color:#fff;
- padding:1px 3px;
- overflow-wrap:anywhere;
+ font-size:11px;color:#fff;padding:1px 3px;
+ overflow-wrap:anywhere;min-height:15px
 }
-
-/* EINSTELLUNGEN */
-
 #settings,#debugPanel{
- border-top:1px solid #fff;
- padding-top:7px;
- overflow-y:auto;
- overscroll-behavior:contain;
+ border-top:1px solid #fff;padding-top:7px;
+ overflow-y:auto;overscroll-behavior:contain
 }
-
 #settings summary,#debugPanel summary{
- font-size:13px;
- font-weight:bold;
- padding:6px 3px;
- cursor:pointer;
- list-style:none;
+ font-size:13px;font-weight:bold;padding:6px 3px;
+ cursor:pointer;list-style:none
 }
-
 #settings summary::-webkit-details-marker,
-#debugPanel summary::-webkit-details-marker{
- display:none;
+#debugPanel summary::-webkit-details-marker{display:none}
+#settings summary:after{content:"+";float:right}
+#settings[open] summary:after{content:"−"}
+.setting{margin:13px 2px}
+.setting label{display:block;font-size:12px;margin-bottom:6px}
+.setting input[type=range]{width:100%;accent-color:#fff}
+.setting input[type=number],.setting select{
+ width:100%;padding:10px;border:2px solid #fff;
+ border-radius:0;background:#000;color:#fff;font-size:16px
 }
-
-#settings summary:after{
- content:"+";
- float:right;
-}
-
-#settings[open] summary:after{
- content:"−";
-}
-
-.setting{
- margin:13px 2px;
-}
-
-.setting label{
- display:block;
- font-size:12px;
- margin-bottom:6px;
-}
-
-.setting input[type=range]{
- width:100%;
- accent-color:#fff;
-}
-
-.setting input[type=number],
-.setting select{
- width:100%;
- padding:10px;
- border:2px solid #fff;
- border-radius:0;
- background:#000;
- color:#fff;
- font-size:16px;
-}
-
 .setting input[type=checkbox]{
- width:19px;
- height:19px;
- accent-color:#fff;
- vertical-align:middle;
+ width:19px;height:19px;accent-color:#fff;vertical-align:middle
 }
-
-.value{
- float:right;
- font-variant-numeric:tabular-nums;
-}
-
-.row{
- display:flex;
- gap:8px;
-}
-
+.value{float:right;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px}
 .row>*{flex:1}
-
-/* DEBUG */
-
 #debugLog{
- background:#000;
- color:#fff;
- border:1px solid #fff;
- font-family:monospace;
- font-size:10px;
- line-height:1.5;
- padding:9px;
- max-height:110px;
- overflow:auto;
- white-space:pre-wrap;
- overflow-wrap:anywhere;
+ background:#000;color:#fff;border:1px solid #fff;
+ font-family:monospace;font-size:10px;line-height:1.5;
+ padding:9px;max-height:110px;overflow:auto;
+ white-space:pre-wrap;overflow-wrap:anywhere
 }
-
-#debugPanel button{
- font-size:11px;
- padding:6px 10px;
-}
-
-/* ARCHIV */
-
+#debugPanel button{font-size:11px;padding:6px 10px}
 #archiveScreen{
- display:none;
- position:fixed;
- inset:0;
- z-index:40;
- overflow-y:auto;
- background:#000;
- color:#fff;
- padding:
-  max(15px,env(safe-area-inset-top))
-  12px
-  max(20px,env(safe-area-inset-bottom));
- overscroll-behavior:contain;
+ display:none;position:fixed;inset:0;z-index:40;
+ overflow-y:auto;background:#000;color:#fff;
+ padding:max(15px,env(safe-area-inset-top)) 12px
+ max(20px,env(safe-area-inset-bottom));
+ overscroll-behavior:contain
 }
-
 #archiveScreen.active{display:block}
-
 #archiveHeader{
- position:sticky;
- top:0;
- z-index:2;
- display:flex;
- justify-content:space-between;
- align-items:center;
- background:#000;
- border-bottom:2px solid #fff;
- padding:10px 0;
- margin-bottom:12px;
+ position:sticky;top:0;z-index:2;
+ display:flex;justify-content:space-between;align-items:center;
+ background:#000;border-bottom:2px solid #fff;
+ padding:10px 0;margin-bottom:12px
 }
-
-#archiveHeader h2{
- font-size:19px;
- margin:0;
-}
-
-#archiveList{
- display:flex;
- flex-direction:column;
- gap:18px;
-}
-
-.archiveItem{
- border:2px solid #fff;
- background:#000;
-}
-
+#archiveHeader h2{font-size:19px;margin:0}
+#archiveHeader h2{cursor:pointer}
+#archiveList{display:flex;flex-direction:column;gap:18px}
+.archiveItem{border:2px solid #fff;background:#000}
 .archiveImage{
- display:block;
- width:100%;
- height:auto;
- max-height:70vh;
- object-fit:contain;
- background:#fff;
+ display:block;width:100%;height:auto;
+ max-height:none;object-fit:contain;background:#fff
 }
-
 .archiveMeta{
- padding:10px;
- font-size:12px;
- line-height:1.5;
- overflow-wrap:anywhere;
+ padding:10px;font-size:12px;line-height:1.5;
+ overflow-wrap:anywhere
 }
-
-.archiveActions{
- display:flex;
- gap:7px;
- padding:0 10px 10px;
-}
-
-.archiveActions button{
- flex:1;
-}
-
+.archiveActions{display:flex;gap:7px;padding:0 10px 10px}
+.archiveActions button{flex:1}
 #archiveEmpty{
- text-align:center;
- padding:50px 15px;
- border:2px dashed #fff;
- font-size:14px;
+ text-align:center;padding:50px 15px;
+ border:2px dashed #fff;font-size:14px
 }
-
-#archiveInfo{
- font-size:11px;
- padding:8px 0;
-}
-
-/* DIALOGE */
-
+#archiveInfo{font-size:11px;padding:8px 0}
 dialog{
- width:min(90%,400px);
- border:2px solid #fff;
- border-radius:0;
- padding:18px;
- background:#000;
- color:#fff;
+ width:min(90%,400px);border:2px solid #fff;
+ border-radius:0;padding:18px;background:#000;color:#fff
 }
-
 dialog::backdrop{background:#000c}
-
 dialog input{
- width:100%;
- padding:11px;
- font-size:16px;
- border:2px solid #fff;
- border-radius:0;
- background:#000;
- color:#fff;
- margin:8px 0;
+ width:100%;padding:11px;font-size:16px;
+ border:2px solid #fff;border-radius:0;
+ background:#000;color:#fff;margin:8px 0
 }
-
 dialog button{margin-top:8px}
-
 [hidden]{display:none!important}
-
 @media(max-height:600px){
  #paletteInner{max-height:58dvh}
  #toolbar button,#toolbar .fileButton{padding:7px}
@@ -463,8 +206,6 @@ dialog button{margin-top:8px}
 
 <body>
 
-<!-- HAUPTANSICHT -->
-
 <div id="previewArea" class="checker">
  <div id="placeholder">
   <div style="font-size:30px">copy</div>
@@ -473,33 +214,23 @@ dialog button{margin-top:8px}
  <img id="preview" alt="Verarbeitete Vorschau">
 </div>
 
-<!-- TITEL / ZOOM -->
-
 <div id="topOverlay">
  <div id="topBar">
   <span id="appTitle">copy</span>
-  <span id="zoomInfo">100 %</span>
+  <span id="zoomInfo" title="Auf 100 % zurücksetzen">100 %</span>
  </div>
 </div>
 
-<!-- WERKZEUGPALETTE -->
-
 <div id="palette">
  <div id="paletteInner">
-
   <div id="toolbar">
-
    <label class="fileButton">
     <img id="fileThumb" alt="Originalminiatur">
     <span id="fileLabel">Bild laden</span>
     <input id="fileInput" type="file" accept="image/*,application/pdf">
    </label>
-
    <button id="convert" class="primary" disabled>Umwandeln</button>
    <button id="save" disabled>Export</button>
-   <button id="resetZoom">1:1</button>
-   <button id="openArchive" title="Archiv">A</button>
-
   </div>
 
   <div id="status">Bereit</div>
@@ -525,26 +256,17 @@ dialog button{margin-top:8px}
    </div>
 
    <div class="setting">
-    <label>
-     Schwellwert
-     <span class="value" id="thresholdValue"></span>
-    </label>
+    <label>Schwellwert <span class="value" id="thresholdValue"></span></label>
     <input id="threshold" type="range" min="0" max="255">
    </div>
 
    <div class="setting">
-    <label>
-     Helligkeit
-     <span class="value" id="brightnessValue"></span>
-    </label>
+    <label>Helligkeit <span class="value" id="brightnessValue"></span></label>
     <input id="brightness" type="range" min="-100" max="100">
    </div>
 
    <div class="setting">
-    <label>
-     Kontrast
-     <span class="value" id="contrastValue"></span>
-    </label>
+    <label>Kontrast <span class="value" id="contrastValue"></span></label>
     <input id="contrast" type="range" min="-100" max="100">
    </div>
 
@@ -554,9 +276,14 @@ dialog button{margin-top:8px}
    </div>
 
    <div class="setting">
+    <label>Maximale Ausgabehöhe (Pixel)</label>
+    <input id="maxHeight" type="number" min="100" max="20000">
+   </div>
+
+   <div class="setting">
     <label>
      <input type="checkbox" id="limitPixels">
-     Pixelzahl begrenzen
+     Pixelzahl zusätzlich begrenzen
     </label>
     <input id="maxPixels" type="number" min="100000" max="100000000">
    </div>
@@ -605,23 +332,17 @@ dialog button{margin-top:8px}
    <div id="debugLog">Debug-System gestartet.</div>
    <button id="clearDebug">Debug löschen</button>
   </details>
-
  </div>
 </div>
 
-<!-- ARCHIV SCREEN -->
-
 <section id="archiveScreen">
  <div id="archiveHeader">
-  <h2>copy / Archiv</h2>
-  <button id="closeArchive">Zurück</button>
+  <h2 id="archiveTitle">Archiv</h2>
+  <span style="font-size:11px">Tippen zum Schließen</span>
  </div>
-
  <div id="archiveInfo">Archiv wird geladen ...</div>
  <div id="archiveList"></div>
 </section>
-
-<!-- PDF DIALOG -->
 
 <dialog id="pageDialog">
  <h3>Mehrseitiges PDF</h3>
@@ -634,8 +355,6 @@ dialog button{margin-top:8px}
  </div>
 </dialog>
 
-<!-- SPEICHER DIALOG -->
-
 <dialog id="saveDialog">
  <h3>Ausgabedatei</h3>
  <p>Dateiname:</p>
@@ -646,32 +365,6 @@ dialog button{margin-top:8px}
  </div>
 </dialog>
 
-<script>
-"use strict";
-
-window.debugLog=function(message){
- const box=document.getElementById("debugLog");
- const line="["+new Date().toLocaleTimeString()+"] "+message;
- if(box){
-  box.textContent+="\n"+line;
-  box.scrollTop=box.scrollHeight;
- }
- console.log(line);
-};
-
-window.addEventListener("error",e=>{
- debugLog("JAVASCRIPT-FEHLER: "+(e.message||"Unbekannt"));
-});
-
-window.addEventListener("unhandledrejection",e=>{
- debugLog("ASYNC-FEHLER: "+(e.reason?.message||String(e.reason)));
-});
-
-document.getElementById("clearDebug").onclick=()=>{
- document.getElementById("debugLog").textContent="Debug gelöscht.";
-};
-</script>
-
 <script src="./lib/pdf.min.js"></script>
 <script src="./lib/jspdf.umd.min.js"></script>
 
@@ -681,69 +374,72 @@ document.getElementById("clearDebug").onclick=()=>{
 (function(){
 
 const $=id=>document.getElementById(id);
-const log=window.debugLog;
+const logBox=$("debugLog");
+
+function log(message){
+ const line="["+new Date().toLocaleTimeString()+"] "+message;
+ console.log(line);
+ logBox.textContent+="\n"+line;
+ logBox.scrollTop=logBox.scrollHeight;
+}
+
+window.addEventListener("error",e=>log("JAVASCRIPT: "+e.message));
+window.addEventListener("unhandledrejection",e=>
+ log("ASYNC: "+(e.reason?.message||String(e.reason)))
+);
+
+$("clearDebug").onclick=()=>logBox.textContent="Debug gelöscht.";
 
 const defaults=JSON.parse($("defaultSettings").textContent);
+let settings={...defaults};
 
-let settings={};
+try{
+ const saved=localStorage.getItem("posterSettings");
+ if(saved)settings={...defaults,...JSON.parse(saved)};
+}catch(e){log("Einstellungen konnten nicht geladen werden.");}
+
 let sourceFile=null;
-let sourceCanvas=null;
-let sourceImage=null;
 let sourceBitmap=null;
+let sourceImage=null;
 let sourceImageURL=null;
-
+let sourceCanvas=null;
+let pdfDocument=null;
 let outputCanvas=null;
 let outputBlob=null;
-let pdfDocument=null;
-
 let previewURL=null;
 let thumbnailURL=null;
 let previewTimer=null;
 let previewGeneration=0;
-
 let processing=false;
-
-let zoom=1;
-let panX=0;
-let panY=0;
+let exportRunning=false;
+let zoom=1,panX=0,panY=0;
 let pointers=new Map();
-let startDistance=0;
-let startZoom=1;
-let startX=0;
-let startY=0;
+let startDistance=0,startZoom=1,startX=0,startY=0;
+let firstPreview=true;
 
-const MAX_EXPORT_PIXELS=24000000;
-const MAX_EXPORT_SIDE=16384;
+const MAX_SIDE=8192;
+const MAX_PIXELS=12000000;
 
-/* EINSTELLUNGEN */
+const profiles={
+ safe:{maxWidth:2000,maxHeight:2000,maxPixels:4000000},
+ balanced:{maxWidth:5000,maxHeight:5000,maxPixels:8000000},
+ quality:{maxWidth:20000,maxHeight:20000,maxPixels:100000000}
+};
 
-try{
- const saved=localStorage.getItem("posterSettings");
- settings=saved
-  ?{...defaults,...JSON.parse(saved)}
-  :{...defaults};
-}catch(e){
- settings={...defaults};
-}
-
-function applySettings(){
- [
-  "mode","bwMethod","brightness","contrast","threshold",
-  "maxWidth","maxPixels","memoryProfile","format",
-  "pdfDpi","exportScale"
- ].forEach(id=>{
-  if($(id))$(id).value=settings[id];
- });
-
- $("limitPixels").checked=settings.limitPixels;
- updateValues();
- updateVisibility();
+function setStatus(message){
+ $("status").textContent=message;
+ log("STATUS: "+message);
 }
 
 function saveSettings(){
- try{
-  localStorage.setItem("posterSettings",JSON.stringify(settings));
- }catch(e){}
+ try{localStorage.setItem("posterSettings",JSON.stringify(settings));}
+ catch(e){log("Speichern der Einstellungen nicht möglich.");}
+}
+
+function updateVisibility(){
+ $("bwMethodSetting").hidden=settings.mode!=="bw";
+ $("threshold").parentElement.hidden=settings.mode!=="bw";
+ $("pdfSetting").hidden=settings.format!=="pdf";
 }
 
 function updateValues(){
@@ -752,10 +448,16 @@ function updateValues(){
  $("thresholdValue").textContent=settings.threshold;
 }
 
-function updateVisibility(){
- $("bwMethodSetting").hidden=settings.mode!=="bw";
- $("threshold").parentElement.hidden=settings.mode!=="bw";
- $("pdfSetting").hidden=settings.format!=="pdf";
+function applySettings(){
+ [
+  "mode","bwMethod","brightness","contrast","threshold",
+  "maxWidth","maxHeight","maxPixels","memoryProfile",
+  "format","pdfDpi","exportScale"
+ ].forEach(id=>$(id).value=settings[id]);
+
+ $("limitPixels").checked=settings.limitPixels;
+ updateVisibility();
+ updateValues();
 }
 
 function invalidateOutput(){
@@ -765,23 +467,20 @@ function invalidateOutput(){
 }
 
 function readSettings(){
- ["mode","bwMethod","memoryProfile","format","exportScale"]
- .forEach(id=>settings[id]=$(id).value);
+ [
+  "mode","bwMethod","memoryProfile","format","exportScale"
+ ].forEach(id=>settings[id]=$(id).value);
 
  [
-  "brightness","contrast","threshold",
-  "maxWidth","maxPixels","pdfDpi"
+  "brightness","contrast","threshold","maxWidth",
+  "maxHeight","maxPixels","pdfDpi"
  ].forEach(id=>settings[id]=Number($(id).value));
 
  settings.limitPixels=$("limitPixels").checked;
 
- settings.maxWidth=Math.max(
-  100,Math.min(20000,settings.maxWidth||3000)
- );
-
- settings.maxPixels=Math.max(
-  100000,Math.min(100000000,settings.maxPixels||8000000)
- );
+ settings.maxWidth=Math.max(100,Math.min(20000,settings.maxWidth||5000));
+ settings.maxHeight=Math.max(100,Math.min(20000,settings.maxHeight||5000));
+ settings.maxPixels=Math.max(100000,Math.min(100000000,settings.maxPixels||8000000));
 
  updateVisibility();
  updateValues();
@@ -790,9 +489,7 @@ function readSettings(){
  schedulePreview();
 }
 
-document.querySelectorAll(
- "#settings input,#settings select"
-).forEach(el=>{
+document.querySelectorAll("#settings input,#settings select").forEach(el=>{
  el.addEventListener("change",readSettings);
  el.addEventListener("input",()=>{
   updateValues();
@@ -800,15 +497,10 @@ document.querySelectorAll(
  });
 });
 
-const profiles={
- safe:{maxWidth:2000,maxPixels:4000000},
- balanced:{maxWidth:5000,maxPixels:8000000},
- quality:{maxWidth:20000,maxPixels:100000000}
-};
-
 $("memoryProfile").addEventListener("change",()=>{
  const p=profiles[$("memoryProfile").value];
  $("maxWidth").value=p.maxWidth;
+ $("maxHeight").value=p.maxHeight;
  $("maxPixels").value=p.maxPixels;
  readSettings();
 });
@@ -824,91 +516,433 @@ $("resetSettings").onclick=()=>{
 
 applySettings();
 
-/* STATUS */
-
-function setStatus(message){
- $("status").textContent=message;
- log("STATUS: "+message);
-}
-
-function baseName(name){
- return name.replace(/\.[^.]+$/,"");
-}
-
 function checkCanvasSize(w,h){
  const pixels=w*h;
+ if(!Number.isSafeInteger(pixels)||w<1||h<1)
+  throw new Error("Ungültige Bildabmessungen.");
 
- if(!Number.isSafeInteger(pixels)||pixels>100000000){
-  throw new Error("Maximal 100 Millionen Pixel erlaubt.");
- }
+ if(w>MAX_SIDE||h>MAX_SIDE)
+  throw new Error("iPhone-Sicherheitsgrenze: maximal "+MAX_SIDE+" px je Kante.");
 
- if(w>32767||h>32767){
-  throw new Error("Canvas-Seite zu groß.");
- }
+ if(pixels>MAX_PIXELS)
+  throw new Error("iPhone-Sicherheitsgrenze: maximal "+(MAX_PIXELS/1000000)+" Millionen Pixel pro Verarbeitung.");
 
  return pixels;
 }
 
-function calculateDimensions(width,height,maxWidth,maxPixels){
- let scale=Math.min(maxWidth/width,Math.sqrt(maxPixels/(width*height)));
+function calculateDimensions(width,height,maxWidth,maxHeight,maxPixels){
+ let scale=Math.min(1,maxWidth/width,maxHeight/height);
+ if(maxPixels)scale=Math.min(scale,Math.sqrt(maxPixels/(width*height)));
 
- return{
+ return {
   width:Math.max(1,Math.floor(width*scale)),
   height:Math.max(1,Math.floor(height*scale))
  };
 }
 
-/* INDEXEDDB ARCHIV */
+function getSource(){
+ return sourceBitmap||sourceImage;
+}
+
+function clearOriginal(){
+ if(sourceBitmap){sourceBitmap.close();sourceBitmap=null;}
+ sourceImage=null;
+ if(sourceImageURL){URL.revokeObjectURL(sourceImageURL);sourceImageURL=null;}
+ if(thumbnailURL){URL.revokeObjectURL(thumbnailURL);thumbnailURL=null;}
+}
+
+function showThumbnail(file){
+ if(thumbnailURL)URL.revokeObjectURL(thumbnailURL);
+ if(file.type.startsWith("image/")){
+  thumbnailURL=URL.createObjectURL(file);
+  $("fileThumb").src=thumbnailURL;
+ }else $("fileThumb").removeAttribute("src");
+ $("fileLabel").textContent=file.name;
+}
+
+async function loadImage(file){
+ let bitmap=null;
+ if(window.createImageBitmap){
+  try{bitmap=await createImageBitmap(file);}
+  catch(e){log("Bitmap-Fallback: "+e.message);}
+ }
+
+ let original;
+ if(bitmap){
+  sourceBitmap=bitmap;
+  original=bitmap;
+ }else{
+  sourceImageURL=URL.createObjectURL(file);
+  const img=new Image();
+  await new Promise((resolve,reject)=>{
+   img.onload=resolve;
+   img.onerror=()=>reject(new Error("Bildformat nicht lesbar."));
+   img.src=sourceImageURL;
+  });
+  sourceImage=img;
+  original=img;
+ }
+
+ const width=original.width||original.naturalWidth;
+ const height=original.height||original.naturalHeight;
+ const d=calculateDimensions(
+  width,height,settings.maxWidth,settings.maxHeight,
+  settings.limitPixels?settings.maxPixels:MAX_PIXELS
+ );
+
+ checkCanvasSize(d.width,d.height);
+ sourceCanvas=document.createElement("canvas");
+ sourceCanvas.width=d.width;
+ sourceCanvas.height=d.height;
+
+ const ctx=sourceCanvas.getContext("2d");
+ if(!ctx)throw new Error("Canvas nicht verfügbar.");
+ ctx.fillStyle="#fff";
+ ctx.fillRect(0,0,d.width,d.height);
+ ctx.drawImage(original,0,0,d.width,d.height);
+
+ log("Original "+width+" × "+height+"; Arbeitsbild "+d.width+" × "+d.height);
+}
+
+async function loadPDF(file){
+ if(!window.pdfjsLib)throw new Error("PDF.js nicht verfügbar.");
+ const data=await file.arrayBuffer();
+ pdfDocument=await pdfjsLib.getDocument({data:new Uint8Array(data)}).promise;
+
+ let number=1;
+ const count=pdfDocument.numPages;
+
+ if(count>1){
+  $("pageDescription").textContent="PDF mit "+count+" Seiten. Eine Seite auswählen.";
+  $("pageNumber").value=1;
+  $("pageNumber").max=count;
+
+  const selected=await new Promise(resolve=>{
+   let finished=false;
+   const finish=v=>{
+    if(finished)return;
+    finished=true;
+    $("pageDialog").close();
+    resolve(v);
+   };
+   $("confirmPage").onclick=()=>{
+    const n=Number($("pageNumber").value);
+    if(!Number.isInteger(n)||n<1||n>count){
+     alert("Ungültige Seitennummer.");return;
+    }
+    number=n;finish(true);
+   };
+   $("cancelPage").onclick=()=>finish(false);
+   $("pageDialog").oncancel=()=>finish(false);
+   $("pageDialog").showModal();
+  });
+  if(!selected)throw new Error("PDF-Auswahl abgebrochen.");
+ }
+
+ await renderPDFPage(number);
+}
+
+async function renderPDFPage(number){
+ const page=await pdfDocument.getPage(number);
+ try{
+  const base=page.getViewport({scale:1});
+  const d=calculateDimensions(
+   base.width,base.height,settings.maxWidth,settings.maxHeight,
+   settings.limitPixels?settings.maxPixels:MAX_PIXELS
+  );
+  const scale=Math.min(settings.pdfDpi/72,d.width/base.width,d.height/base.height);
+  const viewport=page.getViewport({scale});
+  const w=Math.floor(viewport.width),h=Math.floor(viewport.height);
+  checkCanvasSize(w,h);
+  sourceCanvas=document.createElement("canvas");
+  sourceCanvas.width=w;
+  sourceCanvas.height=h;
+  const ctx=sourceCanvas.getContext("2d");
+  if(!ctx)throw new Error("PDF-Canvas nicht verfügbar.");
+  await page.render({canvasContext:ctx,viewport,background:"#ffffff"}).promise;
+ }finally{page.cleanup();}
+}
+
+$("fileInput").addEventListener("change",async e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+
+ clearOriginal();
+ sourceFile=file;
+ sourceCanvas=null;
+ if(pdfDocument){try{await pdfDocument.destroy();}catch(err){} pdfDocument=null;}
+ invalidateOutput();
+ $("convert").disabled=true;
+ showThumbnail(file);
+ setStatus("Datei wird geladen ...");
+
+ try{
+  if(file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf")){
+   await loadPDF(file);
+  }else if(file.type.startsWith("image/")||
+   /\.(jpg|jpeg|png|webp|gif|heic|heif|tif|tiff)$/i.test(file.name)){
+   await loadImage(file);
+  }else throw new Error("Dateiformat nicht unterstützt.");
+
+  $("convert").disabled=false;
+  firstPreview=true;
+  await refreshPreview();
+  setStatus("Geladen: "+sourceCanvas.width+" × "+sourceCanvas.height+" Pixel");
+ }catch(err){
+  sourceCanvas=null;
+  $("convert").disabled=true;
+  setStatus("Fehler: "+err.message);
+  log("DATEIFEHLER: "+err.message);
+ }
+ e.target.value="";
+});
+
+function convertImage(source){
+ const w=source.width,h=source.height;
+ checkCanvasSize(w,h);
+
+ const canvas=document.createElement("canvas");
+ canvas.width=w;canvas.height=h;
+ const ctx=canvas.getContext("2d",{willReadFrequently:true});
+ if(!ctx)throw new Error("Canvas-Kontext fehlt.");
+
+ ctx.drawImage(source,0,0);
+ const image=ctx.getImageData(0,0,w,h);
+ const p=image.data;
+ const brightness=settings.brightness;
+ const contrast=settings.contrast;
+ const factor=(259*(contrast+255))/(255*(259-contrast));
+
+ function gray(i){
+  const alpha=p[i+3]/255;
+  const original=.2126*p[i]+.7152*p[i+1]+.0722*p[i+2];
+  const white=original*alpha+255*(1-alpha);
+  return Math.max(0,Math.min(255,factor*(white+brightness-128)+128));
+ }
+
+ if(settings.mode==="gray"){
+  for(let i=0;i<p.length;i+=4){
+   const v=gray(i);p[i]=v;p[i+1]=v;p[i+2]=v;p[i+3]=255;
+  }
+ }else if(settings.bwMethod==="threshold"){
+  for(let i=0;i<p.length;i+=4){
+   const v=gray(i)>=settings.threshold?255:0;
+   p[i]=v;p[i+1]=v;p[i+2]=v;p[i+3]=255;
+  }
+ }else if(settings.bwMethod==="atkinson"){
+  const errors=new Float32Array(w*h);
+  for(let y=0;y<h;y++){
+   for(let x=0;x<w;x++){
+    const pos=y*w+x,i=pos*4;
+    const old=Math.max(0,Math.min(255,gray(i)+errors[pos]));
+    const value=old>=settings.threshold?255:0;
+    const error=(old-value)/8;
+    p[i]=value;p[i+1]=value;p[i+2]=value;p[i+3]=255;
+    if(x+1<w)errors[pos+1]+=error;
+    if(x+2<w)errors[pos+2]+=error;
+    if(y+1<h){
+     if(x>0)errors[pos+w-1]+=error;
+     errors[pos+w]+=error;
+     if(x+1<w)errors[pos+w+1]+=error;
+    }
+    if(y+2<h)errors[pos+2*w]+=error;
+   }
+  }
+ }else{
+  let current=new Float32Array(w+2);
+  let next=new Float32Array(w+2);
+  for(let y=0;y<h;y++){
+   for(let x=0;x<w;x++){
+    const i=(y*w+x)*4;
+    const old=Math.max(0,Math.min(255,gray(i)+current[x+1]));
+    const value=old>=settings.threshold?255:0;
+    const error=old-value;
+    p[i]=value;p[i+1]=value;p[i+2]=value;p[i+3]=255;
+    current[x+2]+=error*7/16;
+    next[x]+=error*3/16;
+    next[x+1]+=error*5/16;
+    next[x+2]+=error/16;
+   }
+   current=next;
+   next=new Float32Array(w+2);
+  }
+ }
+ ctx.putImageData(image,0,0);
+ return canvas;
+}
+
+function updateZoom(){
+ $("preview").style.transform=
+  "translate("+panX+"px,"+panY+"px) scale("+zoom+")";
+ $("zoomInfo").textContent=Math.round(zoom*100)+" %";
+}
+
+function resetZoom(){
+ zoom=1;panX=0;panY=0;updateZoom();
+}
+
+$("zoomInfo").onclick=resetZoom;
+
+function displayPreview(canvas){
+ return new Promise((resolve,reject)=>{
+  canvas.toBlob(blob=>{
+   if(!blob){reject(new Error("Vorschaubild konnte nicht erzeugt werden."));return;}
+   const url=URL.createObjectURL(blob);
+   const img=$("preview");
+   img.onload=()=>{
+    if(previewURL)URL.revokeObjectURL(previewURL);
+    previewURL=url;
+    img.style.display="block";
+    $("placeholder").style.display="none";
+    if(firstPreview){resetZoom();firstPreview=false;}
+    else updateZoom();
+    resolve(true);
+   };
+   img.onerror=()=>{
+    URL.revokeObjectURL(url);
+    reject(new Error("Vorschaubild konnte nicht geladen werden."));
+   };
+   img.src=url;
+  },"image/png");
+ });
+}
+
+async function refreshPreview(){
+ if(!sourceCanvas)return;
+ const generation=++previewGeneration;
+ try{
+  const canvas=convertImage(sourceCanvas);
+  if(generation!==previewGeneration)return;
+  await displayPreview(canvas);
+ }catch(e){log("PREVIEW-FEHLER: "+e.message);}
+}
+
+function schedulePreview(){
+ if(!sourceCanvas)return;
+ clearTimeout(previewTimer);
+ previewTimer=setTimeout(refreshPreview,250);
+}
+
+function createExportSource(){
+ const original=getSource();
+ const multiplier=Number(settings.exportScale)||1;
+ const width=original?(original.width||original.naturalWidth):sourceCanvas.width;
+ const height=original?(original.height||original.naturalHeight):sourceCanvas.height;
+
+ const maxWidth=settings.maxWidth*multiplier;
+ const maxHeight=settings.maxHeight*multiplier;
+ const maxPixels=settings.limitPixels
+  ?settings.maxPixels*multiplier*multiplier
+  :MAX_PIXELS;
+
+ const d=calculateDimensions(
+  width,height,maxWidth,maxHeight,Math.min(maxPixels,MAX_PIXELS)
+ );
+
+ checkCanvasSize(d.width,d.height);
+ const canvas=document.createElement("canvas");
+ canvas.width=d.width;canvas.height=d.height;
+ const ctx=canvas.getContext("2d",{willReadFrequently:true});
+ if(!ctx)throw new Error("Export-Canvas nicht verfügbar.");
+
+ ctx.fillStyle="#fff";
+ ctx.fillRect(0,0,d.width,d.height);
+ ctx.drawImage(original||sourceCanvas,0,0,d.width,d.height);
+
+ log("Exportquelle: "+d.width+" × "+d.height+" px");
+ return canvas;
+}
+
+function canvasBlob(canvas){
+ return new Promise((resolve,reject)=>{
+  try{
+   canvas.toBlob(blob=>{
+    if(blob)resolve(blob);
+    else reject(new Error("Canvas konnte keinen PNG-Blob erzeugen."));
+   },"image/png");
+  }catch(e){reject(e);}
+ });
+}
+
+$("convert").onclick=async()=>{
+ if(!sourceCanvas||processing)return;
+ processing=true;
+ $("convert").disabled=true;
+ $("save").disabled=true;
+ invalidateOutput();
+
+ try{
+  readSettings();
+  setStatus("Verarbeitung läuft ...");
+  await new Promise(r=>setTimeout(r,30));
+
+  const exportSource=createExportSource();
+  outputCanvas=convertImage(exportSource);
+  outputBlob=await canvasBlob(outputCanvas);
+  await displayPreview(outputCanvas);
+
+  $("save").disabled=false;
+  setStatus("Fertig: "+outputCanvas.width+" × "+outputCanvas.height+" Pixel");
+ }catch(err){
+  invalidateOutput();
+  log("UMWANDLUNGSFEHLER: "+err.name+" "+err.message);
+  setStatus("Verarbeitungsfehler: "+err.message);
+ }finally{
+  processing=false;
+  $("convert").disabled=false;
+ }
+};
+
+function baseName(name){return name.replace(/\.[^.]+$/,"");}
+
+function makeFilename(){
+ const suffix=settings.mode==="gray"?"_graustufen":
+  settings.bwMethod==="atkinson"?"_atkinson":
+  settings.bwMethod==="dither"?"_floyd_steinberg":"_schwarzweiss";
+ return baseName(sourceFile.name)+suffix+"."+settings.format;
+}
+
+function downloadBlob(blob,name){
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download=name;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+
+/* ARCHIV: bestehende Datenbank bleibt erhalten */
 
 const DB_NAME="copyArchive";
 const DB_VERSION=1;
 const STORE="images";
-
 let dbPromise=null;
 
 function openArchiveDB(){
  if(dbPromise)return dbPromise;
-
  dbPromise=new Promise((resolve,reject)=>{
   const request=indexedDB.open(DB_NAME,DB_VERSION);
-
   request.onupgradeneeded=()=>{
    const db=request.result;
-
    if(!db.objectStoreNames.contains(STORE)){
-    const store=db.createObjectStore(STORE,{
-     keyPath:"id",
-     autoIncrement:true
-    });
-
+    const store=db.createObjectStore(STORE,{keyPath:"id",autoIncrement:true});
     store.createIndex("created","created");
    }
   };
-
   request.onsuccess=()=>resolve(request.result);
   request.onerror=()=>reject(request.error);
  });
-
  return dbPromise;
 }
 
 async function archiveAdd(blob,meta){
  const db=await openArchiveDB();
-
  return new Promise((resolve,reject)=>{
   const tx=db.transaction(STORE,"readwrite");
-
   tx.objectStore(STORE).add({
-   blob,
-   filename:meta.filename,
-   method:meta.method,
-   mode:meta.mode,
-   width:meta.width,
-   height:meta.height,
-   format:meta.format,
-   created:Date.now()
+   blob,filename:meta.filename,method:meta.method,
+   mode:meta.mode,width:meta.width,height:meta.height,
+   format:meta.format,created:Date.now()
   });
-
   tx.oncomplete=()=>resolve(true);
   tx.onerror=()=>reject(tx.error);
   tx.onabort=()=>reject(tx.error);
@@ -917,90 +951,43 @@ async function archiveAdd(blob,meta){
 
 async function archiveGetAll(){
  const db=await openArchiveDB();
-
  return new Promise((resolve,reject)=>{
   const tx=db.transaction(STORE,"readonly");
   const request=tx.objectStore(STORE).getAll();
-
-  request.onsuccess=()=>{
-   resolve(request.result.sort((a,b)=>b.created-a.created));
-  };
-
+  request.onsuccess=()=>resolve(request.result.sort((a,b)=>b.created-a.created));
   request.onerror=()=>reject(request.error);
  });
 }
 
 async function archiveDelete(id){
  const db=await openArchiveDB();
-
  return new Promise((resolve,reject)=>{
   const tx=db.transaction(STORE,"readwrite");
   tx.objectStore(STORE).delete(Number(id));
-
   tx.oncomplete=()=>resolve(true);
   tx.onerror=()=>reject(tx.error);
  });
 }
 
-async function saveToArchive(){
- if(!outputBlob||!outputCanvas)return;
-
- const meta={
-  filename:makeFilename(),
-  method:settings.mode==="gray"
-   ?"Graustufen"
-   :settings.bwMethod,
-  mode:settings.mode,
-  width:outputCanvas.width,
-  height:outputCanvas.height,
-  format:settings.format
- };
-
- try{
-  await archiveAdd(outputBlob,meta);
-  log("Bild automatisch im Archiv gespeichert.");
-  $("archiveInfo").textContent="Archivierung erfolgreich.";
- }catch(e){
-  log("ARCHIVFEHLER: "+e.message);
-  setStatus("Export erfolgreich, Archivspeicherung fehlgeschlagen.");
- }
-}
-
-function downloadBlob(blob,name){
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
-
- a.href=url;
- a.download=name;
-
- document.body.appendChild(a);
- a.click();
- a.remove();
-
- setTimeout(()=>URL.revokeObjectURL(url),60000);
-}
-
 function formatDate(timestamp){
  return new Date(timestamp).toLocaleString("de-DE",{
-  year:"numeric",
-  month:"2-digit",
-  day:"2-digit",
-  hour:"2-digit",
-  minute:"2-digit"
+  year:"numeric",month:"2-digit",day:"2-digit",
+  hour:"2-digit",minute:"2-digit"
  });
 }
 
+let archiveURLs=[];
+
 async function renderArchive(){
  const list=$("archiveList");
+ archiveURLs.forEach(url=>URL.revokeObjectURL(url));
+ archiveURLs=[];
  list.replaceChildren();
-
  $("archiveInfo").textContent="Archiv wird geladen ...";
 
  try{
   const entries=await archiveGetAll();
-
-  $("archiveInfo").textContent=
-   entries.length+" gespeicherte Bilder";
+  $("archiveInfo").textContent=entries.length+" gespeicherte Bilder";
 
   if(!entries.length){
    const empty=document.createElement("div");
@@ -1017,22 +1004,20 @@ async function renderArchive(){
    const img=document.createElement("img");
    img.className="archiveImage";
    img.alt=entry.filename;
-   img.src=URL.createObjectURL(entry.blob);
+   img.loading="lazy";
+   const url=URL.createObjectURL(entry.blob);
+   archiveURLs.push(url);
+   img.src=url;
 
    const meta=document.createElement("div");
    meta.className="archiveMeta";
 
    const date=document.createElement("div");
    date.textContent=formatDate(entry.created);
-
    const filename=document.createElement("div");
    filename.textContent=entry.filename;
-
    const details=document.createElement("div");
-   details.textContent=
-    entry.width+" × "+entry.height+
-    " px · "+entry.method;
-
+   details.textContent=entry.width+" × "+entry.height+" px · "+entry.method;
    meta.append(date,filename,details);
 
    const actions=document.createElement("div");
@@ -1040,1060 +1025,204 @@ async function renderArchive(){
 
    const download=document.createElement("button");
    download.textContent="Download";
-   download.onclick=()=>{
-    downloadBlob(entry.blob,entry.filename);
-   };
+   download.onclick=()=>downloadBlob(entry.blob,entry.filename);
 
    const remove=document.createElement("button");
    remove.textContent="Löschen";
    remove.onclick=async()=>{
     if(!confirm("Bild aus dem Archiv löschen?"))return;
-
-    await archiveDelete(entry.id);
-    URL.revokeObjectURL(img.src);
-    renderArchive();
+    try{
+     await archiveDelete(entry.id);
+     await renderArchive();
+    }catch(e){setStatus("Archivfehler: "+e.message);}
    };
 
    actions.append(download,remove);
    item.append(img,meta,actions);
    list.appendChild(item);
   }
-
  }catch(e){
   $("archiveInfo").textContent="Archiv konnte nicht geladen werden.";
   log("ARCHIVFEHLER: "+e.message);
  }
 }
 
-$("openArchive").onclick=async()=>{
+async function showArchive(){
  $("archiveScreen").classList.add("active");
  await renderArchive();
-};
+}
 
-$("closeArchive").onclick=()=>{
+function hideArchive(){
  $("archiveScreen").classList.remove("active");
+ archiveURLs.forEach(url=>URL.revokeObjectURL(url));
+ archiveURLs=[];
+}
+
+$("appTitle").onclick=showArchive;
+$("archiveTitle").onclick=hideArchive;
+
+/* EXPORT */
+
+$("save").onclick=()=>{
+ if(!outputCanvas||!outputBlob){
+  setStatus("Kein fertiges Exportbild vorhanden.");
+  return;
+ }
+ $("filename").value=makeFilename();
+ try{$("saveDialog").showModal();}
+ catch(e){setStatus("Speicherdialog nicht verfügbar: "+e.message);}
 };
 
-/* DATEI-MINIATUR */
+$("cancelSave").onclick=()=>$("saveDialog").close();
 
-function clearOriginal(){
- if(sourceBitmap){
-  sourceBitmap.close();
-  sourceBitmap=null;
- }
+$("confirmSave").onclick=async()=>{
+ if(exportRunning)return;
+ if(!outputCanvas||!outputBlob)return;
 
- sourceImage=null;
-
- if(sourceImageURL){
-  URL.revokeObjectURL(sourceImageURL);
-  sourceImageURL=null;
- }
-
- if(thumbnailURL){
-  URL.revokeObjectURL(thumbnailURL);
-  thumbnailURL=null;
- }
-}
-
-function showThumbnail(file){
- if(thumbnailURL)URL.revokeObjectURL(thumbnailURL);
-
- if(file.type.startsWith("image/")){
-  thumbnailURL=URL.createObjectURL(file);
-  $("fileThumb").src=thumbnailURL;
- }else{
-  $("fileThumb").removeAttribute("src");
- }
-
- $("fileLabel").textContent=file.name;
-}
-
-/* DATEIAUSWAHL */
-
-$("fileInput").addEventListener("change",async e=>{
- const file=e.target.files[0];
- if(!file)return;
-
- clearOriginal();
-
- sourceFile=file;
- sourceCanvas=null;
- pdfDocument=null;
-
- invalidateOutput();
-
- $("convert").disabled=true;
- showThumbnail(file);
-
- setStatus("Datei wird geladen ...");
+ exportRunning=true;
+ const button=$("confirmSave");
+ button.disabled=true;
+ const started=performance.now();
 
  try{
-  if(
-   file.type==="application/pdf"||
-   file.name.toLowerCase().endsWith(".pdf")
-  ){
-   await loadPDF(file);
-  }else if(
-   file.type.startsWith("image/")||
-   /\.(jpg|jpeg|png|webp|gif|heic|heif|tif|tiff)$/i.test(file.name)
-  ){
-   await loadImage(file);
-  }else{
-   throw new Error("Dateiformat nicht unterstützt.");
+  let name=$("filename").value.trim();
+  if(!name)throw new Error("Dateiname fehlt.");
+  name=name.replace(/\.[^.]+$/,"")+"."+settings.format;
+
+  $("saveDialog").close();
+  setStatus("Export wird vorbereitet ...");
+  log("Export "+outputCanvas.width+" × "+outputCanvas.height);
+
+  let blob=outputBlob;
+
+  if(settings.format==="pdf"){
+   if(!window.jspdf?.jsPDF)throw new Error("jsPDF nicht verfügbar.");
+   setStatus("PDF wird erstellt ...");
+
+   const w=outputCanvas.width,h=outputCanvas.height;
+   const dpi=settings.pdfDpi;
+   const widthMM=w/dpi*25.4;
+   const heightMM=h/dpi*25.4;
+
+   const imageBlob=await canvasBlob(outputCanvas);
+   const imageURL=URL.createObjectURL(imageBlob);
+
+   try{
+    const pdf=new window.jspdf.jsPDF({
+     orientation:widthMM>heightMM?"landscape":"portrait",
+     unit:"mm",format:[widthMM,heightMM],compress:true
+    });
+    pdf.addImage(imageURL,"PNG",0,0,widthMM,heightMM);
+    blob=pdf.output("blob");
+   }finally{URL.revokeObjectURL(imageURL);}
   }
 
-  $("convert").disabled=false;
+  if(!blob)throw new Error("Ausgabedatei fehlt.");
 
-  await refreshPreview();
-
-  setStatus(
-   "Geladen: "+
-   sourceCanvas.width+" × "+sourceCanvas.height+" Pixel"
-  );
-
- }catch(err){
-  sourceCanvas=null;
-  $("convert").disabled=true;
-  setStatus("Fehler: "+err.message);
-  log("DATEIFEHLER: "+err.message);
- }
-
- e.target.value="";
-});
-
-/* BILDER LADEN */
-
-async function loadImage(file){
- let bitmap=null;
- let image=null;
-
- if(window.createImageBitmap){
-  try{
-   bitmap=await createImageBitmap(file);
-  }catch(e){
-   log("Bitmap-Fallback: "+e.message);
-  }
- }
-
- if(bitmap){
-  sourceBitmap=bitmap;
- }else{
-  sourceImageURL=URL.createObjectURL(file);
-  image=new Image();
-
-  await new Promise((resolve,reject)=>{
-   image.onload=resolve;
-   image.onerror=()=>reject(new Error("Bildformat nicht lesbar."));
-   image.src=sourceImageURL;
+  setStatus("Download wird vorbereitet ...");
+  const file=new File([blob],name,{
+   type:settings.format==="png"?"image/png":"application/pdf"
   });
 
-  sourceImage=image;
- }
-
- const width=bitmap?bitmap.width:image.naturalWidth;
- const height=bitmap?bitmap.height:image.naturalHeight;
-
- log("Original: "+width+" × "+height);
-
- const d=calculateDimensions(
-  width,height,settings.maxWidth,settings.maxPixels
- );
-
- checkCanvasSize(d.width,d.height);
-
- sourceCanvas=document.createElement("canvas");
- sourceCanvas.width=d.width;
- sourceCanvas.height=d.height;
-
- const ctx=sourceCanvas.getContext("2d");
-
- if(!ctx)throw new Error("Canvas nicht verfügbar.");
-
- ctx.fillStyle="#fff";
- ctx.fillRect(0,0,d.width,d.height);
-
- ctx.drawImage(bitmap||image,0,0,d.width,d.height);
-}
-
-/* PDF LADEN */
-
-async function loadPDF(file){
- if(!window.pdfjsLib)throw new Error("PDF.js nicht verfügbar.");
-
- const data=await file.arrayBuffer();
-
- pdfDocument=await pdfjsLib.getDocument({
-  data:new Uint8Array(data)
- }).promise;
-
- const count=pdfDocument.numPages;
- let pageNumber=1;
-
- if(count>1){
-  $("pageDescription").textContent=
-   "PDF mit "+count+" Seiten. Eine Seite auswählen.";
-
-  $("pageNumber").value=1;
-  $("pageNumber").max=count;
-
-  const selected=await new Promise(resolve=>{
-   let finished=false;
-
-   function finish(value){
-    if(finished)return;
-    finished=true;
-    $("pageDialog").close();
-    resolve(value);
-   }
-
-   $("confirmPage").onclick=()=>{
-    const n=Number($("pageNumber").value);
-
-    if(!Number.isInteger(n)||n<1||n>count){
-     alert("Ungültige Seitennummer.");
+  let shared=false;
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   try{
+    await navigator.share({files:[file],title:"copy",text:"Exportierte Datei"});
+    shared=true;
+   }catch(e){
+    if(e.name==="AbortError"){
+     setStatus("Freigabe abgebrochen.");
      return;
     }
-
-    pageNumber=n;
-    finish(true);
-   };
-
-   $("cancelPage").onclick=()=>finish(false);
-   $("pageDialog").oncancel=()=>finish(false);
-   $("pageDialog").showModal();
-  });
-
-  if(!selected){
-   pdfDocument.destroy();
-   pdfDocument=null;
-   throw new Error("PDF-Auswahl abgebrochen.");
-  }
- }
-
- await renderPDFPage(pageNumber);
-}
-
-async function renderPDFPage(number){
- const page=await pdfDocument.getPage(number);
-
- try{
-  const base=page.getViewport({scale:1});
-
-  const d=calculateDimensions(
-   base.width,base.height,
-   settings.maxWidth,settings.maxPixels
-  );
-
-  const scale=Math.min(
-   settings.pdfDpi/72,
-   d.width/base.width,
-   d.height/base.height
-  );
-
-  const viewport=page.getViewport({scale});
-
-  const w=Math.floor(viewport.width);
-  const h=Math.floor(viewport.height);
-
-  checkCanvasSize(w,h);
-
-  sourceCanvas=document.createElement("canvas");
-  sourceCanvas.width=w;
-  sourceCanvas.height=h;
-
-  const ctx=sourceCanvas.getContext("2d");
-
-  await page.render({
-   canvasContext:ctx,
-   viewport,
-   background:"#ffffff"
-  }).promise;
-
- }finally{
-  page.cleanup();
- }
-}
-
-/* VERARBEITUNG */
-
-function convertImage(source){
- const w=source.width;
- const h=source.height;
-
- checkCanvasSize(w,h);
-
- const canvas=document.createElement("canvas");
- canvas.width=w;
- canvas.height=h;
-
- const ctx=canvas.getContext("2d",{
-  willReadFrequently:true
- });
-
- if(!ctx)throw new Error("Canvas-Kontext fehlt.");
-
- ctx.drawImage(source,0,0);
-
- const image=ctx.getImageData(0,0,w,h);
- const p=image.data;
-
- const brightness=settings.brightness;
- const contrast=settings.contrast;
-
- const factor=(259*(contrast+255))/(255*(259-contrast));
-
- function gray(i){
-  const alpha=p[i+3]/255;
-  const original=
-   .2126*p[i]+.7152*p[i+1]+.0722*p[i+2];
-
-  const white=original*alpha+255*(1-alpha);
-
-  return Math.max(0,Math.min(255,
-   factor*(white+brightness-128)+128
-  ));
- }
-
- if(settings.mode==="gray"){
-  for(let i=0;i<p.length;i+=4){
-   const v=gray(i);
-   p[i]=v;
-   p[i+1]=v;
-   p[i+2]=v;
-   p[i+3]=255;
-  }
-
- }else if(settings.bwMethod==="threshold"){
-  for(let i=0;i<p.length;i+=4){
-   const v=gray(i)>=settings.threshold?255:0;
-   p[i]=v;
-   p[i+1]=v;
-   p[i+2]=v;
-   p[i+3]=255;
-  }
-
- }else if(settings.bwMethod==="atkinson"){
-  const errors=new Float32Array(w*h);
-
-  for(let y=0;y<h;y++){
-   for(let x=0;x<w;x++){
-    const pos=y*w+x;
-    const i=pos*4;
-
-    const old=Math.max(
-     0,Math.min(255,gray(i)+errors[pos])
-    );
-
-    const value=old>=settings.threshold?255:0;
-    const error=(old-value)/8;
-
-    p[i]=value;
-    p[i+1]=value;
-    p[i+2]=value;
-    p[i+3]=255;
-
-    if(x+1<w)errors[pos+1]+=error;
-    if(x+2<w)errors[pos+2]+=error;
-
-    if(y+1<h){
-     if(x>0)errors[pos+w-1]+=error;
-     errors[pos+w]+=error;
-     if(x+1<w)errors[pos+w+1]+=error;
-    }
-
-    if(y+2<h)errors[pos+2*w]+=error;
+    log("Freigabe nicht möglich: "+e.message);
    }
   }
 
- }else{
-  let current=new Float32Array(w+2);
-  let next=new Float32Array(w+2);
+  if(!shared)downloadBlob(blob,name);
 
-  for(let y=0;y<h;y++){
-   for(let x=0;x<w;x++){
-    const i=(y*w+x)*4;
+  setStatus("Datei ausgegeben. Archivierung läuft ...");
 
-    const old=Math.max(
-     0,Math.min(255,gray(i)+current[x+1])
-    );
-
-    const value=old>=settings.threshold?255:0;
-    const error=old-value;
-
-    p[i]=value;
-    p[i+1]=value;
-    p[i+2]=value;
-    p[i+3]=255;
-
-    current[x+2]+=error*7/16;
-    next[x]+=error*3/16;
-    next[x+1]+=error*5/16;
-    next[x+2]+=error/16;
-   }
-
-   current=next;
-   next=new Float32Array(w+2);
-  }
- }
-
- ctx.putImageData(image,0,0);
-
- return canvas;
-}
-
-/* VORSCHAU */
-
-function displayPreview(canvas){
- return new Promise(resolve=>{
-  canvas.toBlob(blob=>{
-   if(!blob){
-    resolve(false);
-    return;
-   }
-
-   const newURL=URL.createObjectURL(blob);
-
-   $("preview").onload=()=>{
-    if(previewURL)URL.revokeObjectURL(previewURL);
-
-    previewURL=newURL;
-    fitPreview();
-    resolve(true);
-   };
-
-   $("preview").onerror=()=>{
-    URL.revokeObjectURL(newURL);
-    resolve(false);
-   };
-
-   $("preview").src=newURL;
-   $("preview").style.display="block";
-   $("placeholder").style.display="none";
-
-  },"image/png");
- });
-}
-
-async function refreshPreview(){
- if(!sourceCanvas)return;
-
- const generation=++previewGeneration;
-
- try{
-  const canvas=convertImage(sourceCanvas);
-
-  if(generation!==previewGeneration)return;
-
-  await displayPreview(canvas);
-
- }catch(e){
-  log("PREVIEW-FEHLER: "+e.message);
- }
-}
-
-function schedulePreview(){
- if(!sourceCanvas)return;
-
- clearTimeout(previewTimer);
-
- previewTimer=setTimeout(refreshPreview,180);
-}
-
-/* HOCHAUFLÖSENDER EXPORT */
-
-function createExportSource(){
- const multiplier=Number(settings.exportScale)||1;
-
- // PDF bleibt auf der gerenderten Seitengröße.
- if(!sourceBitmap&&!sourceImage){
-  return sourceCanvas;
- }
-
- const original=sourceBitmap||sourceImage;
-
- const originalWidth=original.width||original.naturalWidth;
- const originalHeight=original.height||original.naturalHeight;
-
- const targetWidth=settings.maxWidth*multiplier;
- const targetPixels=settings.maxPixels*multiplier*multiplier;
-
- let d=calculateDimensions(
-  originalWidth,
-  originalHeight,
-  targetWidth,
-  Math.min(targetPixels,MAX_EXPORT_PIXELS)
- );
-
- // Zusätzliche Sicherheitsgrenzen für mobile Canvas-Systeme.
- const safetyScale=Math.min(
-  1,
-  MAX_EXPORT_SIDE/d.width,
-  MAX_EXPORT_SIDE/d.height,
-  Math.sqrt(MAX_EXPORT_PIXELS/(d.width*d.height))
- );
-
- d.width=Math.max(1,Math.floor(d.width*safetyScale));
- d.height=Math.max(1,Math.floor(d.height*safetyScale));
-
- checkCanvasSize(d.width,d.height);
-
- const canvas=document.createElement("canvas");
- canvas.width=d.width;
- canvas.height=d.height;
-
- const ctx=canvas.getContext("2d",{
-  willReadFrequently:true
- });
-
- if(!ctx)throw new Error("Export-Canvas nicht verfügbar.");
-
- ctx.fillStyle="#fff";
- ctx.fillRect(0,0,d.width,d.height);
-
- ctx.drawImage(original,0,0,d.width,d.height);
-
- log(
-  "Exportquelle: "+d.width+" × "+d.height+
-  " Pixel ("+multiplier+"x)"
- );
-
- return canvas;
-}
-
-/* UMWANDLUNG */
-
-$("convert").onclick=async()=>{
- if(!sourceCanvas||processing)return;
-
- processing=true;
- $("convert").disabled=true;
- $("save").disabled=true;
-
- try{
-  readSettings();
-
-  setStatus("Verarbeitung läuft ...");
-
-  await new Promise(resolve=>setTimeout(resolve,30));
-
-  const exportSource=createExportSource();
-
-  outputCanvas=convertImage(exportSource);
-
-  outputBlob=await new Promise(resolve=>{
-   try{
-    outputCanvas.toBlob(resolve,"image/png");
-   }catch(e){
-    resolve(null);
-   }
-  });
-
-  if(!outputBlob){
-   throw new Error("PNG konnte nicht erzeugt werden.");
+  try{
+   await archiveAdd(blob,{
+    filename:name,
+    method:settings.mode==="gray"?"Graustufen":settings.bwMethod,
+    mode:settings.mode,
+    width:outputCanvas.width,
+    height:outputCanvas.height,
+    format:settings.format
+   });
+  }catch(e){
+   log("ARCHIVFEHLER: "+e.message);
+   setStatus("Datei ausgegeben. Archivierung fehlgeschlagen.");
+   return;
   }
 
-  await displayPreview(outputCanvas);
-
-  $("save").disabled=false;
-
-  setStatus(
-   "Fertig: "+outputCanvas.width+
-   " × "+outputCanvas.height+" Pixel"
-  );
+  const duration=((performance.now()-started)/1000).toFixed(1);
+  setStatus("Export erfolgreich ("+duration+" Sekunden).");
+  log("Export fertig: "+name+" · "+(blob.size/1048576).toFixed(2)+" MB");
 
  }catch(err){
-  log("UMWANDLUNGSFEHLER: "+err.message);
-  setStatus("Fehler: "+err.message);
-
+  log("EXPORT-FEHLER: "+err.name+" "+err.message);
+  setStatus("Exportfehler: "+err.message);
  }finally{
-  processing=false;
-  $("convert").disabled=false;
+  exportRunning=false;
+  button.disabled=false;
  }
 };
 
-/* DATEINAME */
-
-function makeFilename(){
- const suffix=settings.mode==="gray"
-  ?"_graustufen"
-  :settings.bwMethod==="atkinson"
-   ?"_atkinson"
-   :settings.bwMethod==="dither"
-    ?"_floyd_steinberg"
-    :"_schwarzweiss";
-
- return baseName(sourceFile.name)+suffix+"."+settings.format;
-}
-
-/* SPEICHERN */
-
-/* SPEICHERN – DEBUG-EXPORT */
-
-let exportRunning = false;
-
-function exportDebug(message, data = null) {
-    const time = new Date().toLocaleTimeString("de-DE");
-
-    let line = "[" + time + "] EXPORT: " + message;
-
-    if (data !== null) {
-        try {
-            line += "\n" + JSON.stringify(data, null, 2);
-        } catch (e) {}
-    }
-
-    console.log(line);
-
-    const box = $("debugLog");
-
-    if (box) {
-        box.textContent += "\n" + line;
-        box.scrollTop = box.scrollHeight;
-    }
-}
-
-function blobSize(blob) {
-    if (!blob) return "kein Blob";
-
-    return (
-        (blob.size / 1024 / 1024).toFixed(2) +
-        " MB"
-    );
-}
-
-$("save").onclick = () => {
-alert("click ecport";
-    exportDebug("EXPORT-BUTTON GEDRÜCKT");
-
-    exportDebug("Zustand", {
-        canvas: !!outputCanvas,
-        blob: !!outputBlob,
-        processing,
-        width: outputCanvas?.width,
-        height: outputCanvas?.height,
-        blobSize: blobSize(outputBlob),
-        format: settings.format,
-        exportScale: settings.exportScale,
-        deviceMemory: navigator.deviceMemory || "unbekannt",
-        userAgent: navigator.userAgent
-    });
-
-    if (!outputCanvas || !outputBlob) {
-        setStatus("Kein fertiges Exportbild vorhanden.");
-        exportDebug("ABBRUCH: Exportdaten fehlen");
-        return;
-    }
-
-    $("filename").value = makeFilename();
-alert("save export";
-    try {
-        $("saveDialog").showModal();
-        exportDebug("Speicherdialog geöffnet");
-    } catch (e) {
-        exportDebug("DIALOGFEHLER", e.message);
-        setStatus("Speicherdialog konnte nicht geöffnet werden.");
-    }
-};
-
-$("cancelSave").onclick = () => {
-    $("saveDialog").close();
-    exportDebug("Export abgebrochen");
-};
-
-$("confirmSave").onclick = async () => {
-
-    if (exportRunning) return;
-
-    exportRunning = true;
-
-    const button = $("confirmSave");
-
-    button.disabled = true;
-
-    const started = performance.now();
-
-    let name = $("filename").value.trim();
-
-    try {
-
-        if (!name) {
-            throw new Error("Dateiname fehlt.");
-        }
-
-        name = name.replace(/\.[^.]+$/, "") +
-            "." + settings.format;
-
-        exportDebug("EXPORT START");
-
-        setStatus("Export wird vorbereitet ...");
-
-        exportDebug("Exportparameter", {
-            filename: name,
-            format: settings.format,
-            width: outputCanvas.width,
-            height: outputCanvas.height,
-            pixels: outputCanvas.width * outputCanvas.height,
-            blobSize: blobSize(outputBlob),
-            pdfDpi: settings.pdfDpi,
-            exportScale: settings.exportScale
-        });
-
-        $("saveDialog").close();
-
-        // Browser Zeit zum Aktualisieren der Anzeige geben.
-        await new Promise(resolve =>
-            setTimeout(resolve, 100)
-        );
-
-        let blob;
-
-        if (settings.format === "png") {
-
-            exportDebug("PNG: vorhandenen Blob verwenden");
-
-            blob = outputBlob;
-
-        } else {
-
-            exportDebug("PDF: Erstellung gestartet");
-
-            setStatus("PDF wird erstellt ...");
-
-            if (!window.jspdf?.jsPDF) {
-                throw new Error("jsPDF nicht verfügbar.");
-            }
-
-            const jsPDF = window.jspdf.jsPDF;
-
-            const w = outputCanvas.width;
-            const h = outputCanvas.height;
-            const dpi = settings.pdfDpi;
-
-            const widthMM = w / dpi * 25.4;
-            const heightMM = h / dpi * 25.4;
-
-            exportDebug("PDF-Abmessungen", {
-                widthMM,
-                heightMM,
-                dpi
-            });
-
-            // PDF-Bilddaten erzeugen.
-            const imageBlob = await new Promise(
-                (resolve, reject) => {
-
-                    outputCanvas.toBlob(result => {
-                        if (result) resolve(result);
-                        else reject(
-                            new Error("Canvas-PNG fehlgeschlagen")
-                        );
-                    }, "image/png");
-
-                }
-            );
-
-            exportDebug(
-                "PDF-Bilddaten erzeugt: " +
-                blobSize(imageBlob)
-            );
-
-            const imageURL = URL.createObjectURL(imageBlob);
-
-            try {
-
-                const pdf = new jsPDF({
-                    orientation:
-                        widthMM > heightMM
-                            ? "landscape"
-                            : "portrait",
-                    unit: "mm",
-                    format: [widthMM, heightMM],
-                    compress: true
-                });
-
-                pdf.addImage(
-                    imageURL,
-                    "PNG",
-                    0,
-                    0,
-                    widthMM,
-                    heightMM
-                );
-
-                blob = pdf.output("blob");
-
-            } finally {
-                URL.revokeObjectURL(imageURL);
-            }
-
-            exportDebug(
-                "PDF-Blob erstellt: " + blobSize(blob)
-            );
-        }
-
-        if (!blob) {
-            throw new Error("Ausgabedatei fehlt.");
-        }
-
-        exportDebug("Datei fertig", {
-            size: blob.size,
-            type: blob.type
-        });
-
-        setStatus("Download wird vorbereitet ...");
-
-        await new Promise(resolve =>
-            setTimeout(resolve, 50)
-        );
-
-        // DOWNLOAD ZUERST
-        // Nicht mehr von IndexedDB abhängig machen.
-
-        const file = new File(
-            [blob],
-            name,
-            {
-                type: settings.format === "png"
-                    ? "image/png"
-                    : "application/pdf"
-            }
-        );
-
-        exportDebug("Dateiobjekt erstellt");
-
-        let shared = false;
-
-        if (
-            navigator.share &&
-            navigator.canShare &&
-            navigator.canShare({ files: [file] })
-        ) {
-
-            exportDebug("Native Freigabe verfügbar");
-
-            try {
-
-                await navigator.share({
-                    files: [file],
-                    title: "copy",
-                    text: "Exportierte Datei"
-                });
-
-                shared = true;
-
-                exportDebug("Native Freigabe abgeschlossen");
-
-            } catch (e) {
-
-                if (e.name === "AbortError") {
-                    exportDebug(
-                        "Freigabe vom Benutzer abgebrochen"
-                    );
-
-                    setStatus(
-                        "Freigabe abgebrochen. Datei bleibt verfügbar."
-                    );
-
-                    return;
-                }
-
-                exportDebug(
-                    "Freigabe fehlgeschlagen: " + e.message
-                );
-            }
-        }
-
-        if (!shared) {
-
-            exportDebug("Browser-Download gestartet");
-
-            downloadBlob(blob, name);
-
-            exportDebug("Download-Aufruf ausgeführt");
-        }
-
-        setStatus("Datei ausgegeben. Archivierung läuft ...");
-
-        // ARCHIVIERUNG NACH DEM DOWNLOAD
-        // Fehler hier dürfen den Export nicht verhindern.
-
-        try {
-
-            exportDebug("Archivierung gestartet");
-
-            await archiveAdd(blob, {
-                filename: name,
-                method: settings.mode === "gray"
-                    ? "Graustufen"
-                    : settings.bwMethod,
-                mode: settings.mode,
-                width: outputCanvas.width,
-                height: outputCanvas.height,
-                format: settings.format
-            });
-
-            exportDebug("Archivierung abgeschlossen");
-
-        } catch (archiveError) {
-
-            exportDebug(
-                "ARCHIVFEHLER: " + archiveError.message
-            );
-
-            setStatus(
-                "Datei ausgegeben. Archivierung fehlgeschlagen."
-            );
-
-            return;
-        }
-
-        const duration = (
-            performance.now() - started
-        ) / 1000;
-
-        exportDebug("EXPORT FERTIG", {
-            durationSeconds: duration.toFixed(2),
-            filename: name,
-            size: blobSize(blob)
-        });
-
-        setStatus(
-            "Export erfolgreich (" +
-            duration.toFixed(1) + " Sekunden)."
-        );
-
-    } catch (err) {
-
-        exportDebug("EXPORT-FEHLER", {
-            name: err.name,
-            message: err.message,
-            stack: err.stack
-        });
-
-        setStatus("Exportfehler: " + err.message);
-
-    } finally {
-
-        exportRunning = false;
-        button.disabled = false;
-
-        exportDebug("EXPORT-VORGANG BEENDET");
-    }
-};
-
-
-
-
-/* ZOOM */
-
-function updateZoom(){
- $("preview").style.transform=
-  "translate("+panX+"px,"+panY+"px) scale("+zoom+")";
-
- $("zoomInfo").textContent=Math.round(zoom*100)+" %";
-}
-
-function fitPreview(){
- const img=$("preview");
- const area=$("previewArea");
-
- if(!img.naturalWidth||!img.naturalHeight)return;
-
- zoom=Math.min(
-  area.clientWidth/img.naturalWidth,
-  area.clientHeight/img.naturalHeight
- );
-
- panX=0;
- panY=0;
-
- updateZoom();
-}
-
-$("resetZoom").onclick=fitPreview;
+/* ZOOM UND VERSCHIEBEN */
 
 const area=$("previewArea");
 
 area.addEventListener("pointerdown",e=>{
- pointers.set(e.pointerId,{
-  x:e.clientX,y:e.clientY
- });
-
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  area.setPointerCapture(e.pointerId);
 
  if(pointers.size===1){
   startX=e.clientX-panX;
   startY=e.clientY-panY;
  }
-
  if(pointers.size===2){
   const pts=[...pointers.values()];
-
-  startDistance=Math.hypot(
-   pts[0].x-pts[1].x,
-   pts[0].y-pts[1].y
-  );
-
+  startDistance=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
   startZoom=zoom;
  }
 });
 
 area.addEventListener("pointermove",e=>{
  if(!pointers.has(e.pointerId))return;
-
- pointers.set(e.pointerId,{
-  x:e.clientX,y:e.clientY
- });
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
 
  if(pointers.size===1){
   panX=e.clientX-startX;
   panY=e.clientY-startY;
  }
-
  if(pointers.size===2){
   const pts=[...pointers.values()];
-
-  const distance=Math.hypot(
-   pts[0].x-pts[1].x,
-   pts[0].y-pts[1].y
-  );
-
+  const distance=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
   if(startDistance>0){
-   zoom=Math.max(
-    .1,Math.min(8,startZoom*distance/startDistance)
-   );
+   zoom=Math.max(.1,Math.min(8,startZoom*distance/startDistance));
   }
  }
-
  updateZoom();
 });
 
 function endPointer(e){
  pointers.delete(e.pointerId);
-
  if(pointers.size===1){
   const p=[...pointers.values()][0];
   startX=p.x-panX;
   startY=p.y-panY;
  }
 }
-
 area.addEventListener("pointerup",endPointer);
 area.addEventListener("pointercancel",endPointer);
 
 area.addEventListener("wheel",e=>{
  e.preventDefault();
-
- zoom=Math.max(
-  .1,Math.min(8,zoom*(e.deltaY<0?1.1:.9))
- );
-
+ zoom=Math.max(.1,Math.min(8,zoom*(e.deltaY<0?1.1:.9)));
  updateZoom();
 },{passive:false});
-
-window.addEventListener("resize",()=>{
- if(sourceCanvas&&zoom===1)fitPreview();
-});
 
 /* START */
 
@@ -2106,40 +1235,8 @@ openArchiveDB().then(()=>{
  log("ARCHIV NICHT VERFÜGBAR: "+e.message);
 });
 
-/* EXPORT-BUTTON NOTFALL-DIAGNOSE */
-
-$("save").addEventListener("click", function () {
-
-    console.log("TEST: EXPORT BUTTON ERREICHT");
-
-    $("status").textContent =
-        "TEST: Export-Button wurde gedrückt!";
-
-    $("debugPanel").open = true;
-
-    $("debugLog").textContent +=
-        "\n[" + new Date().toLocaleTimeString() +
-        "] TEST: EXPORT BUTTON ERREICHT";
-
-    if (!outputCanvas) {
-        $("debugLog").textContent +=
-            "\nFEHLER: outputCanvas fehlt";
-    }
-
-    if (!outputBlob) {
-        $("debugLog").textContent +=
-            "\nFEHLER: outputBlob fehlt";
-    }
-
-});
-
-log("Export-Button-Diagnose aktiviert.");
-
-
 })();
 </script>
-
-<!-- SERVICE WORKER -->
 
 <script>
 if("serviceWorker" in navigator){
