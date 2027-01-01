@@ -809,12 +809,28 @@ function displayPreview(canvas){
 
 async function refreshPreview(){
  if(!sourceCanvas)return;
+
  const generation=++previewGeneration;
+
  try{
   const canvas=convertImage(sourceCanvas);
+
   if(generation!==previewGeneration)return;
+
   await displayPreview(canvas);
- }catch(e){log("PREVIEW-FEHLER: "+e.message);}
+
+  // Vorschau fertig: Export freigeben.
+  // Die große Exportdatei wird erst beim Speichern erzeugt.
+  outputCanvas=null;
+  outputBlob=null;
+  $("save").disabled=false;
+
+  setStatus("Vorschau fertig – Export bereit.");
+
+ }catch(e){
+  $("save").disabled=true;
+  log("PREVIEW-FEHLER: "+e.message);
+ }
 }
 
 function schedulePreview(){
@@ -1064,8 +1080,8 @@ $("archiveTitle").onclick=hideArchive;
 /* EXPORT */
 
 $("save").onclick=()=>{
- if(!outputCanvas||!outputBlob){
-  setStatus("Kein fertiges Exportbild vorhanden.");
+ if(!sourceCanvas){
+  setStatus("Bitte zuerst ein Bild laden.");
   return;
  }
  $("filename").value=makeFilename();
@@ -1077,7 +1093,8 @@ $("cancelSave").onclick=()=>$("saveDialog").close();
 
 $("confirmSave").onclick=async()=>{
  if(exportRunning)return;
- if(!outputCanvas||!outputBlob)return;
+if(!sourceCanvas)return;
+
 
  exportRunning=true;
  const button=$("confirmSave");
@@ -1090,6 +1107,18 @@ $("confirmSave").onclick=async()=>{
   name=name.replace(/\.[^.]+$/,"")+"."+settings.format;
 
   $("saveDialog").close();
+  // Exportdaten bei Bedarf automatisch erzeugen.
+if(!outputCanvas||!outputBlob){
+ setStatus("Hochauflösender Export wird berechnet ...");
+
+ const exportSource=createExportSource();
+ outputCanvas=convertImage(exportSource);
+ outputBlob=await canvasBlob(outputCanvas);
+
+ log("Automatischer Export fertig: "+
+  outputCanvas.width+" × "+outputCanvas.height);
+}
+  
   setStatus("Export wird vorbereitet ...");
   log("Export "+outputCanvas.width+" × "+outputCanvas.height);
 
