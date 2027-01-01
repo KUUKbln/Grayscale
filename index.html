@@ -86,9 +86,21 @@ html,body{
  pointer-events:none
 }
 #paletteInner{
- background:#000;color:#fff;border:2px solid #fff;
- padding:9px;display:flex;flex-direction:column;gap:8px;
- max-height:72dvh;pointer-events:auto
+ background:#000;
+ color:#fff;
+ border:2px solid #fff;
+ padding:9px;
+
+ display:flex;
+ flex-direction:column;
+ gap:8px;
+
+ height:auto;
+ max-height:72dvh;
+ min-height:0;
+
+ overflow:hidden;
+ pointer-events:auto;
 }
 #toolbar{display:flex;align-items:stretch;gap:6px}
 button,.fileButton{
@@ -141,7 +153,38 @@ input[type=file]{display:none}
 
 /* Lange Inhalte dürfen horizontal gescrollt werden */
 #settings{
- touch-action:pan-x pan-y;
+ border-top:1px solid #fff;
+ padding-top:7px;
+
+ display:block;
+
+ flex:1 1 auto;
+ min-height:0;
+ max-height:100%;
+
+ overflow-y:scroll;
+ overflow-x:hidden;
+
+ -webkit-overflow-scrolling:touch;
+ overscroll-behavior-y:contain;
+
+ touch-action:pan-y;
+}
+
+#debugPanel{
+ border-top:1px solid #fff;
+ padding-top:7px;
+ flex-shrink:0;
+}
+
+#settings .setting{
+ width:100%;
+ min-width:0;
+}
+
+#settings input,
+#settings select{
+ max-width:100%;
 }
 
 #settings summary,#debugPanel summary{
@@ -218,9 +261,19 @@ dialog input{
 dialog button{margin-top:8px}
 [hidden]{display:none!important}
 @media(max-height:600px){
- #paletteInner{max-height:58dvh}
- #toolbar button,#toolbar .fileButton{padding:7px}
- #fileThumb{width:30px;height:30px}
+ #paletteInner{
+  max-height:58dvh;
+ }
+
+ #toolbar button,
+ #toolbar .fileButton{
+  padding:7px;
+ }
+
+ #fileThumb{
+  width:30px;
+  height:30px;
+ }
 }
 </style>
 </head>
