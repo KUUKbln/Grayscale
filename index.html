@@ -215,32 +215,206 @@ input[type=file]{display:none}
  white-space:pre-wrap;overflow-wrap:anywhere
 }
 #debugPanel button{font-size:11px;padding:6px 10px}
+
+
+/*archive layout */
+
+/* ARCHIV – VERTIKALER DRUCKBOGEN */
+
 #archiveScreen{
- display:none;position:fixed;inset:0;z-index:40;
- overflow-y:auto;background:#000;color:#fff;
- padding:max(15px,env(safe-area-inset-top)) 12px
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:40;
+ overflow-y:auto;
+ background:#000;
+ color:#fff;
+ padding:max(15px,env(safe-area-inset-top)) 0
  max(20px,env(safe-area-inset-bottom));
- overscroll-behavior:contain
+ overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;
 }
-#archiveScreen.active{display:block}
+
+#archiveScreen.active{
+ display:block;
+}
+
 #archiveHeader{
- position:sticky;top:0;z-index:2;
- display:flex;justify-content:space-between;align-items:center;
- background:#000;border-bottom:2px solid #fff;
- padding:10px 0;margin-bottom:12px
+ position:sticky;
+ top:0;
+ z-index:10;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ background:#000;
+ border-bottom:2px solid #fff;
+ padding:10px 12px;
+ margin-bottom:0;
 }
-#archiveHeader h2{font-size:19px;margin:0}
-#archiveHeader h2{cursor:pointer}
-#archiveList{display:flex;flex-direction:column;gap:18px}
-.archiveItem{border:2px solid #fff;background:#000}
+
+#archiveHeader h2{
+ font-size:19px;
+ margin:0;
+ cursor:pointer;
+}
+
+#archiveInfo{
+ font-size:11px;
+ padding:8px 12px;
+ background:#000;
+}
+
+#archiveList{
+ display:flex;
+ flex-direction:column;
+ gap:0;
+ width:100%;
+}
+
+.archiveItem{
+ position:relative;
+ width:100%;
+ margin:0;
+ padding:0;
+ border:0;
+ border-bottom:1px solid #fff;
+ background:#000;
+ outline:none;
+}
+
 .archiveImage{
- display:block;width:100%;height:auto;
- max-height:none;object-fit:contain;background:#fff
+ display:block;
+ width:100%;
+ height:auto;
+ max-height:none;
+ object-fit:contain;
+ background:#fff;
+ margin:0;
 }
+
+/* Informationszeile über dem Bild */
+
 .archiveMeta{
- padding:10px;font-size:12px;line-height:1.5;
- overflow-wrap:anywhere
+ position:absolute;
+ left:0;
+ right:0;
+ bottom:0;
+ z-index:2;
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:5px 12px;
+ padding:7px 10px;
+ background:rgba(0,0,0,.82);
+ color:#fff;
+ font-size:10px;
+ line-height:1.4;
+ overflow-wrap:anywhere;
 }
+
+.archiveMeta div{
+ margin:0;
+}
+
+/* Aktionen zunächst unsichtbar */
+
+.archiveActions{
+ position:absolute;
+ top:10px;
+ right:10px;
+ z-index:5;
+ display:flex;
+ gap:6px;
+ padding:0;
+ opacity:0;
+ pointer-events:none;
+ transition:opacity .15s ease;
+}
+
+/* Bei Fokus oder Mausberührung einblenden */
+
+.archiveItem:focus .archiveActions,
+.archiveItem:focus-within .archiveActions,
+.archiveItem:hover .archiveActions{
+ opacity:1;
+ pointer-events:auto;
+}
+
+.archiveActions button{
+ flex:0 0 auto;
+ padding:8px 11px;
+ font-size:11px;
+ background:#000;
+ color:#fff;
+ border:2px solid #fff;
+}
+
+.archiveActions button:focus{
+ background:#fff;
+ color:#000;
+}
+
+#archiveEmpty{
+ text-align:center;
+ padding:50px 15px;
+ border:2px dashed #fff;
+ font-size:14px;
+ margin:12px;
+}
+
+/* Druckansicht */
+
+@media print{
+ html,body{
+  height:auto!important;
+  overflow:visible!important;
+  background:#fff!important;
+ }
+
+ #previewArea,
+ #topOverlay,
+ #palette,
+ #archiveHeader,
+ #archiveInfo,
+ .archiveActions{
+  display:none!important;
+ }
+
+ #archiveScreen{
+  display:block!important;
+  position:static!important;
+  overflow:visible!important;
+  padding:0!important;
+  background:#fff!important;
+ }
+
+ #archiveList{
+  display:block!important;
+ }
+
+ .archiveItem{
+  width:100%!important;
+  break-inside:avoid;
+  page-break-inside:avoid;
+  border:0!important;
+ }
+
+ .archiveImage{
+  width:100%!important;
+  height:auto!important;
+ }
+
+ .archiveMeta{
+  position:relative!important;
+  background:#fff!important;
+  color:#000!important;
+  border-bottom:1px solid #000;
+ }
+
+}
+
+
+/* ende archive neu*/
 .archiveActions{display:flex;gap:7px;padding:0 10px 10px}
 .archiveActions button{flex:1}
 #archiveEmpty{
@@ -1068,33 +1242,45 @@ function formatDate(timestamp){
 
 let archiveURLs=[];
 
+
 async function renderArchive(){
+
  const list=$("archiveList");
+
  archiveURLs.forEach(url=>URL.revokeObjectURL(url));
  archiveURLs=[];
+
  list.replaceChildren();
  $("archiveInfo").textContent="Archiv wird geladen ...";
 
  try{
+
   const entries=await archiveGetAll();
-  $("archiveInfo").textContent=entries.length+" gespeicherte Bilder";
+
+  $("archiveInfo").textContent=
+   entries.length+" gespeicherte Bilder";
 
   if(!entries.length){
+
    const empty=document.createElement("div");
    empty.id="archiveEmpty";
    empty.textContent="Noch keine Bilder im Archiv.";
+
    list.appendChild(empty);
    return;
   }
 
   for(const entry of entries){
+
    const item=document.createElement("article");
    item.className="archiveItem";
+   item.tabIndex=0;
 
    const img=document.createElement("img");
    img.className="archiveImage";
    img.alt=entry.filename;
    img.loading="lazy";
+
    const url=URL.createObjectURL(entry.blob);
    archiveURLs.push(url);
    img.src=url;
@@ -1104,38 +1290,61 @@ async function renderArchive(){
 
    const date=document.createElement("div");
    date.textContent=formatDate(entry.created);
+
    const filename=document.createElement("div");
    filename.textContent=entry.filename;
+
    const details=document.createElement("div");
-   details.textContent=entry.width+" × "+entry.height+" px · "+entry.method;
+   details.textContent=
+    entry.width+" × "+entry.height+" px · "+entry.method;
+
    meta.append(date,filename,details);
 
    const actions=document.createElement("div");
    actions.className="archiveActions";
 
    const download=document.createElement("button");
-   download.textContent="Download";
-   download.onclick=()=>downloadBlob(entry.blob,entry.filename);
+   download.textContent="↓";
+   download.title="Download";
+   download.setAttribute("aria-label","Download");
+
+   download.onclick=()=>{
+    downloadBlob(entry.blob,entry.filename);
+   };
 
    const remove=document.createElement("button");
-   remove.textContent="Löschen";
+   remove.textContent="×";
+   remove.title="Löschen";
+   remove.setAttribute("aria-label","Löschen");
+
    remove.onclick=async()=>{
+
     if(!confirm("Bild aus dem Archiv löschen?"))return;
+
     try{
      await archiveDelete(entry.id);
      await renderArchive();
-    }catch(e){setStatus("Archivfehler: "+e.message);}
+    }catch(e){
+     setStatus("Archivfehler: "+e.message);
+    }
    };
 
    actions.append(download,remove);
+
    item.append(img,meta,actions);
+
    list.appendChild(item);
   }
+
  }catch(e){
-  $("archiveInfo").textContent="Archiv konnte nicht geladen werden.";
+
+  $("archiveInfo").textContent=
+   "Archiv konnte nicht geladen werden.";
+
   log("ARCHIVFEHLER: "+e.message);
  }
 }
+
 
 async function showArchive(){
  $("archiveScreen").classList.add("active");
