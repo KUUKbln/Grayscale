@@ -449,6 +449,88 @@ dialog button{margin-top:8px}
   height:30px;
  }
 }
+
+
+/* SCREENSHOT-MODUS FÜR DAS GESAMTE ARCHIV */
+
+html.archive-open,
+body.archive-open {
+  width: 100%;
+  height: auto !important;
+  min-height: 100% !important;
+  overflow: visible !important;
+  overscroll-behavior: auto !important;
+}
+
+body.archive-open {
+  padding: 0;
+}
+
+/* Normale App ausblenden */
+
+body.archive-open #previewArea,
+body.archive-open #topOverlay,
+body.archive-open #palette {
+  display: none !important;
+}
+
+/* Archiv wird zum normalen Dokument */
+
+body.archive-open #archiveScreen {
+  display: block !important;
+  position: relative !important;
+  inset: auto !important;
+  width: 100%;
+  height: auto !important;
+  min-height: 100vh;
+  overflow: visible !important;
+  padding: 15px 0 30px !important;
+  z-index: auto;
+  -webkit-overflow-scrolling: auto;
+}
+
+/* Kopfzeile nicht fixieren */
+
+body.archive-open #archiveHeader {
+  position: relative !important;
+  top: auto !important;
+}
+
+/* Gesamte Bildliste */
+
+body.archive-open #archiveList {
+  display: flex !important;
+  flex-direction: column;
+  overflow: visible !important;
+}
+
+body.archive-open .archiveItem {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  break-inside: avoid;
+}
+
+body.archive-open .archiveImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+}
+
+/* Aktionen im Screenshot ausblenden */
+
+body.archive-open .archiveActions {
+  display: none !important;
+}
+
+body.archive-open .archiveMeta {
+  position: relative;
+  background: #000;
+  color: #fff;
+}
+
 </style>
 </head>
 
@@ -1346,16 +1428,32 @@ async function renderArchive(){
 }
 
 
+
 async function showArchive(){
+
+ document.documentElement.classList.add("archive-open");
+ document.body.classList.add("archive-open");
+
  $("archiveScreen").classList.add("active");
+
  await renderArchive();
+
+ window.scrollTo(0,0);
 }
 
 function hideArchive(){
+
+ document.documentElement.classList.remove("archive-open");
+ document.body.classList.remove("archive-open");
+
  $("archiveScreen").classList.remove("active");
+
  archiveURLs.forEach(url=>URL.revokeObjectURL(url));
  archiveURLs=[];
+
+ window.scrollTo(0,0);
 }
+
 
 $("appTitle").onclick=showArchive;
 $("archiveTitle").onclick=hideArchive;
